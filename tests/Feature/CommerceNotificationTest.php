@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Enums\UserRole;
 use App\Models\Cart;
 use App\Models\CommerceNoticeDelivery;
+use App\Models\Invoice;
+use App\Models\InvoiceSetting;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
@@ -20,6 +22,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
 use LogicException;
 use RuntimeException;
@@ -40,6 +43,8 @@ class CommerceNotificationTest extends TestCase
         config(['mail.default' => 'array', 'mail.mailers.array' => ['transport' => 'array']]);
         $this->user = User::factory()->create();
         $this->actingAs($this->user);
+        InvoiceSetting::create(['id' => 1, 'enabled' => true, 'seller_name' => 'Invoice seller',
+            'seller_address' => 'Seller address', 'seller_email' => 'seller@example.com']);
     }
 
     private function cart(): array
@@ -178,6 +183,16 @@ class CommerceNotificationTest extends TestCase
         $this->assertCount(1, Mail::getSymfonyTransport()->messages());
         $this->assertSame('paid', $order->fresh()->payment_status);
         $this->assertSame(4, DB::table('jobs')->count());
+        $invoice = Invoice::where('order_id', $order->id)->sole();
+        $this->assertNull($invoice->issued_by);
+        $message = Mail::getSymfonyTransport()->messages()->first()->getOriginalMessage();
+        $this->assertSame($this->user->email, $message->getTo()[0]->getAddress());
+        $this->assertCount(1, $message->getAttachments());
+        $this->assertSame($invoice->reference.'.html', $message->getAttachments()[0]->getFilename());
+        $this->assertStringContainsString($order->reference, $message->getAttachments()[0]->getBody());
+        $this->user->notifyNow($notice, ['mail']);
+        $this->assertDatabaseCount('invoices', 1);
+        $this->assertCount(1, Mail::getSymfonyTransport()->messages());
     }
 
     public function test_failed_attempt_notices_are_deduplicated_and_suppressed_after_later_success(): void
@@ -196,6 +211,29 @@ class CommerceNotificationTest extends TestCase
         $this->assertNull($failed->fresh()->mail_sent_at);
         $this->assertSame(0, $this->user->notifications()->count());
         $this->assertSame(1, CommerceNoticeDelivery::where('kind', 'payment_success')->count());
+    }
+
+    public function test_missing_issuer_does_not_roll_back_payment_and_mail_can_retry_after_configuration(): void
+    {
+        InvoiceSetting::whereKey(1)->update(['enabled' => false]);
+        $order = $this->order();
+        $payment = $this->payment($order);
+        $this->provider($payment);
+        $this->assertSame('paid', app(PaymentVerificationService::class)->reconcile($payment));
+        [$delivery, $notice] = $this->notice('payment_success');
+        try {
+            $this->user->notifyNow($notice, ['mail']);
+            $this->fail('Missing issuer must not send an invoice-less success email.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('invoice', $exception->errors());
+        }
+        $this->assertSame('paid', $order->fresh()->payment_status);
+        $this->assertNull($delivery->fresh()->mail_sent_at);
+        $this->assertCount(0, Mail::getSymfonyTransport()->messages());
+        InvoiceSetting::whereKey(1)->update(['enabled' => true]);
+        $this->user->notifyNow($notice, ['mail']);
+        $this->assertNotNull($delivery->fresh()->mail_sent_at);
+        $this->assertDatabaseCount('invoices', 1);
     }
 
     public function test_failure_notices_are_suppressed_when_a_newer_attempt_has_started(): void

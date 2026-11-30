@@ -16,6 +16,16 @@ class InvoiceService
     {
         abort_unless($admin->role === UserRole::Admin, 403);
 
+        return $this->create($order, $admin);
+    }
+
+    public function issueAutomatically(Order $order): Invoice
+    {
+        return $this->create($order, null);
+    }
+
+    private function create(Order $order, ?User $admin): Invoice
+    {
         return DB::transaction(function () use ($order, $admin) {
             User::whereKey($order->user_id)->lockForUpdate()->firstOrFail();
             $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
@@ -40,7 +50,7 @@ class InvoiceService
                 throw ValidationException::withMessages(['invoice' => __('documents.seller_required')]);
             }
 
-            return Invoice::create(['order_id' => $order->id, 'issued_by' => $admin->id,
+            return Invoice::create(['order_id' => $order->id, 'issued_by' => $admin?->id,
                 'reference' => 'INV-'.str_pad((string) $order->id, 10, '0', STR_PAD_LEFT), 'issued_at' => now(),
                 'snapshot' => [
                     'seller' => $seller->only(['seller_name', 'seller_address', 'seller_email', 'registration_number', 'footer_note']),

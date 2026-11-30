@@ -6,6 +6,7 @@ use App\Models\CommerceNoticeDelivery;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
+use App\Services\InvoiceService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -99,10 +100,21 @@ class CommerceNotice extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        $snapshot = CommerceNoticeDelivery::findOrFail($this->deliveryId)->snapshot;
+        $delivery = CommerceNoticeDelivery::findOrFail($this->deliveryId);
+        $snapshot = $delivery->snapshot;
 
-        return (new MailMessage)->subject($snapshot['title'])->line($snapshot['message'])
+        $mail = (new MailMessage)->subject($snapshot['title'])->line($snapshot['message'])
             ->action(__('commerce_notices.action'), rtrim(config('app.url'), '/').$snapshot['url']);
+
+        if ($delivery->kind === 'payment_success' && $notifiable instanceof User) {
+            $order = Order::whereKey($delivery->order_id)->where('user_id', $notifiable->id)->firstOrFail();
+            $invoice = app(InvoiceService::class)->issueAutomatically($order);
+            $mail->attachData(view('mail.invoice', ['invoice' => $invoice])->render(), $invoice->reference.'.html', [
+                'mime' => 'text/html',
+            ]);
+        }
+
+        return $mail;
     }
 
     /** @return array<string, string> */
