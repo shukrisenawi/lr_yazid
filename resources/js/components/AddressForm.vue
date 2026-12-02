@@ -27,7 +27,10 @@ function save() {
 }
 </script>
 <template>
-    <form class="space-y-5 rounded-xl border p-6" @submit.prevent="save">
+    <form
+        class="space-y-5 rounded-xl border border-primary/20 border-t-4 border-t-primary bg-card p-6 shadow-sm"
+        @submit.prevent="save"
+    >
         <h2 class="text-xl font-semibold">
             {{ address ? 'Edit shipping address' : 'Add shipping address' }}
         </h2>

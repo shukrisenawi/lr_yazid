@@ -28,7 +28,7 @@ const status = (membership: Membership) =>
             <section
                 v-for="membership in memberships"
                 :key="membership.id"
-                class="rounded-xl border p-6"
+                class="rounded-xl border border-primary/25 bg-secondary p-6 shadow-sm"
             >
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <h2 class="font-semibold">{{ membership.plan.name }}</h2>
@@ -63,7 +63,7 @@ const status = (membership: Membership) =>
             <section
                 v-for="plan in plans"
                 :key="plan.id"
-                class="rounded-xl border p-6"
+                class="rounded-xl border border-primary/20 border-t-4 border-t-primary bg-card p-6 shadow-sm"
             >
                 <h2 class="text-xl font-semibold">{{ plan.name }}</h2>
                 <p class="mt-4 text-3xl font-semibold">

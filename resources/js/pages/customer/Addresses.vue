@@ -34,13 +34,13 @@ function makeDefault(address: Address) {
             <article
                 v-for="address in addresses"
                 :key="address.id"
-                class="rounded-xl border p-5"
+                class="rounded-xl border border-primary/20 bg-secondary p-5 shadow-sm"
             >
                 <h2 class="font-medium">
                     {{ address.full_name }}
                     <span
                         v-if="address.is_default"
-                        class="ml-2 text-xs text-emerald-700 dark:text-emerald-400"
+                        class="ml-2 inline-block rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground"
                         >Default</span
                     >
                 </h2>
