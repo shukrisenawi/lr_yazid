@@ -44,7 +44,7 @@ function mount() {
     document.body.append(root);
     app = createApp(Settings, {
         settings: {
-            home_template: 'classic',
+            home_template: 'executive',
             website_name: 'Test store',
             contact_email: null,
             contact_phone: null,
@@ -80,13 +80,11 @@ describe('homepage design gallery', () => {
     });
     it('previews the selected template without publishing, then saves on submission', async () => {
         const root = mount();
-        root.querySelector<HTMLInputElement>(
-            'input[value="spotlight"]',
-        )!.click();
+        root.querySelector<HTMLInputElement>('input[value="brand"]')!.click();
         await nextTick();
         expect(calls.post).not.toHaveBeenCalled();
         expect(
-            root.querySelector('a[href="/?home_template=spotlight"]'),
+            root.querySelector('a[href="/?home_template=brand"]'),
         ).not.toBeNull();
         root.querySelector('form')!.dispatchEvent(
             new Event('submit', { bubbles: true, cancelable: true }),

@@ -15,7 +15,7 @@ const uploadKey = ref(0);
 const form = useForm({
     _method: 'put',
     website_name: props.settings.website_name,
-    home_template: props.settings.home_template ?? 'classic',
+    home_template: props.settings.home_template ?? 'executive',
     contact_email: props.settings.contact_email ?? '',
     contact_phone: props.settings.contact_phone ?? '',
     address: props.settings.address ?? '',
@@ -66,10 +66,10 @@ function save() {
                     Homepage design
                 </legend>
                 <p class="mb-5 text-sm text-muted-foreground">
-                    {{ Object.keys(homeTemplates).length }} different visual
-                    directions, not just colour variations. Preview a design
-                    with your own products and banners before publishing. Your
-                    live website only changes when you save.
+                    {{ Object.keys(homeTemplates).length }} formal, professional
+                    storefront designs. Preview each layout with your own
+                    products and banners before publishing. Your live website
+                    only changes when you save.
                 </p>
                 <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     <div

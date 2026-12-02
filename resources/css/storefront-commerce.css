@@ -1,5 +1,4 @@
-/* Shared shopping surfaces. This stylesheet is loaded by PublicLayout so a
-   direct visit to a product or cart gets the design without first visiting Home. */
+/* The selected professional design applies on direct product/cart visits too. */
 .storefront[data-home-template] {
     --secondary: var(--home-panel);
     --secondary-foreground: var(--home-ink);
@@ -17,12 +16,14 @@
 }
 .storefront[data-home-template] .shop-page-heading {
     border-bottom: 1px solid var(--home-line);
-    padding-bottom: 28px;
+    padding-bottom: 26px;
 }
 .storefront[data-home-template] .shop-page-heading h1 {
-    font-size: clamp(2.5rem, 5vw, 4.5rem);
-    line-height: 1.05;
-    letter-spacing: -0.055em;
+    font-family: var(--home-heading-font);
+    font-size: clamp(32px, 3.8vw, 48px);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
 }
 .storefront[data-home-template]
     :is(.store-primary-action, .product-summary form button[type='submit']) {
@@ -35,7 +36,7 @@
 .storefront[data-home-template]
     :is(.shop-filters, .product-summary, .store-cart)
     :is(input, select) {
-    background: var(--home-bg);
+    background: var(--home-panel);
     color: var(--home-ink);
     border-color: var(--home-line);
     border-radius: var(--home-radius);
@@ -46,13 +47,7 @@
     input::placeholder {
     color: var(--home-muted);
 }
-.storefront[data-home-template]
-    :is(
-        .shop-container a,
-        .shop-container button,
-        .shop-container input,
-        .shop-container select
-    ):focus-visible {
+.storefront[data-home-template] :is(a, button, input, select):focus-visible {
     outline: 3px solid var(--home-accent);
     outline-offset: 3px;
 }
@@ -61,6 +56,10 @@
     color: var(--home-ink);
     border-color: var(--home-line);
     border-radius: var(--home-radius);
+}
+.storefront[data-home-template] .product-summary h1 {
+    font-family: var(--home-heading-font);
+    font-weight: 500;
 }
 .storefront[data-home-template] .shop-related-products {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -94,190 +93,103 @@
 .storefront[data-home-template] .cart-summary dl > div:last-child {
     border-color: var(--home-line);
 }
-/* The same visual language carries from each homepage into the shopping flow. */
-.storefront[data-home-template='classic'] .shop-page-heading {
-    background: #224caf;
-    color: #f4f7ff;
-    padding: 32px;
-    border-radius: var(--home-radius);
-    border: 0;
+.storefront[data-home-template='executive'] .shop-page-heading {
+    border-top: 3px solid var(--home-accent);
+    padding-top: 26px;
 }
-.storefront[data-home-template='classic'] .shop-page-heading p {
-    color: #d4e0fa;
+.storefront[data-home-template='executive'] .cart-summary {
+    border-top: 3px solid var(--home-accent);
 }
-.storefront[data-home-template='classic'] .cart-summary {
-    border-top: 5px solid var(--home-accent);
+.storefront[data-home-template='corporate'] .shop-page-heading {
+    text-align: center;
+    padding-block: 18px 32px;
 }
-.storefront[data-home-template='minimal']
-    :is(.shop-page-heading h1, .product-summary h1) {
-    font-weight: 400;
+.storefront[data-home-template='enterprise'] .shop-filters {
+    border-left: 3px solid var(--home-accent);
 }
-.storefront[data-home-template='minimal'] .product-stage {
-    background: transparent;
+.storefront[data-home-template='enterprise'] .cart-items {
+    padding: 24px;
+    background: var(--home-panel);
+    border: 1px solid var(--home-line);
+}
+.storefront[data-home-template='monochrome'] .product-stage {
     border: 0;
     padding: 0;
-    gap: 64px;
-}
-.storefront[data-home-template='minimal'] .cart-summary {
     background: transparent;
-    border-inline: 0;
-}
-.storefront[data-home-template='editorial']
-    :is(
-        .shop-page-heading h1,
-        .product-summary h1,
-        .product-description > h2,
-        .cart-summary > h2
-    ) {
-    font-family: Georgia, 'Times New Roman', serif;
-    font-weight: 400;
-}
-.storefront[data-home-template='editorial'] .shop-page-heading {
-    border-block: 1px solid var(--home-line);
-    padding-block: 28px;
-}
-.storefront[data-home-template='editorial'] .product-stage {
-    background: transparent;
-    border: 0;
     gap: 56px;
 }
-.storefront[data-home-template='editorial'] .product-gallery {
-    border: 1px solid var(--home-line);
-    padding: 20px;
-}
-.storefront[data-home-template='editorial'] .cart-summary {
-    border-top: 3px double var(--home-ink);
-}
-.storefront[data-home-template='spotlight'] .shop-page-heading h1 {
-    font-size: clamp(3rem, 7vw, 6rem);
-}
-.storefront[data-home-template='spotlight'] .product-stage {
-    background: transparent;
-    border: 0;
-}
-.storefront[data-home-template='spotlight'] .product-gallery {
-    padding: 0;
+.storefront[data-home-template='monochrome'] .cart-summary {
+    border-inline: 0;
     background: transparent;
 }
-.storefront[data-home-template='spotlight'] .product-gallery > img {
-    aspect-ratio: 0.88;
-}
-.storefront[data-home-template='spotlight'] .cart-summary {
-    border: 0;
-}
-.storefront[data-home-template='catalog'] .shop-page-heading {
+.storefront[data-home-template='brand'] .shop-page-heading {
     border-bottom: 3px solid var(--home-accent);
 }
-.storefront[data-home-template='catalog'] .shop-page-heading h1 {
-    font-size: clamp(2rem, 4vw, 3rem);
+.storefront[data-home-template='brand'] .product-summary {
+    border-top: 3px solid var(--home-accent);
 }
-.storefront[data-home-template='catalog'] .product-stage {
-    gap: 28px;
-}
-.storefront[data-home-template='catalog'] .cart-items {
-    padding: 24px;
-    border: 1px solid var(--home-line);
-    background: var(--home-panel);
-    border-radius: 8px;
-}
-.storefront[data-home-template='boutique'] .shop-page-heading {
-    text-align: center;
-    padding-block: 24px 36px;
-    border: 0;
-}
-.storefront[data-home-template='boutique'] .shop-page-heading h1 {
-    font-weight: 500;
-}
-.storefront[data-home-template='boutique'] .product-stage {
-    border: 0;
-    background: transparent;
-    gap: 56px;
-}
-.storefront[data-home-template='boutique'] .product-gallery > img {
-    border-radius: 280px 280px 20px 20px;
-}
-.storefront[data-home-template='boutique'] .cart-summary {
-    border: 0;
-    padding: 32px;
-}
-.storefront[data-home-template='showcase'] .shop-page-heading {
-    border-top: 1px solid var(--home-line);
+.storefront[data-home-template='institution'] .shop-page-heading {
+    border-block: 1px solid var(--home-line);
     padding-top: 24px;
 }
-.storefront[data-home-template='showcase'] .shop-page-heading h1 {
-    font-size: clamp(3.5rem, 8vw, 7rem);
-    letter-spacing: -0.07em;
+.storefront[data-home-template='institution'] .cart-summary {
+    border-top: 3px solid var(--home-accent);
 }
-.storefront[data-home-template='showcase'] .product-stage {
+.storefront[data-home-template='publication'] .product-stage {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    gap: 56px;
+}
+.storefront[data-home-template='publication'] .product-gallery {
+    border: 1px solid var(--home-line);
+}
+.storefront[data-home-template='publication'] .cart-summary {
+    border-top: 3px double var(--home-accent);
+}
+.storefront[data-home-template='showroom'] .product-stage {
     grid-template-columns: 1.2fr 1fr;
     border: 0;
     padding: 0;
     background: transparent;
+    gap: 48px;
 }
-.storefront[data-home-template='showcase'] .product-summary {
+.storefront[data-home-template='showroom'] .product-summary {
     border-top: 1px solid var(--home-line);
 }
-.storefront[data-home-template='showcase'] .cart-summary {
-    border-width: 2px;
-}
-.storefront[data-home-template='discovery'] .shop-filters {
+.storefront[data-home-template='curated'] .product-stage {
     border: 0;
+    background: transparent;
+    gap: 48px;
 }
-.storefront[data-home-template='discovery'] .product-stage {
+.storefront[data-home-template='curated'] .cart-summary {
+    border-top: 3px solid var(--home-accent);
+}
+.storefront[data-home-template='commerce'] .shop-page-heading h1 {
+    font-size: clamp(30px, 3.3vw, 42px);
+}
+.storefront[data-home-template='commerce'] .shop-filters {
+    padding: 16px;
+}
+.storefront[data-home-template='commerce'] .shop-related-products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.storefront[data-home-template='membership'] .shop-page-heading {
+    border-left: 3px solid var(--home-accent);
+    padding-left: 24px;
+}
+.storefront[data-home-template='membership'] .cart-summary {
+    border-top: 3px solid var(--home-accent);
+}
+.storefront[data-home-template='heritage'] .shop-page-heading {
+    border-block: 3px double var(--home-line);
+    padding-top: 24px;
+}
+.storefront[data-home-template='heritage'] .product-stage {
     border: 0;
-}
-.storefront[data-home-template='discovery'] .product-gallery > img {
-    border-radius: 220px 220px 18px 18px;
-}
-.storefront[data-home-template='discovery'] .cart-summary {
-    border: 0;
-    padding: 32px;
-}
-.storefront[data-home-template='magazine'] .shop-page-heading {
-    border-block: 2px solid var(--home-ink);
-    padding-block: 20px;
-}
-.storefront[data-home-template='magazine'] .shop-page-heading h1 {
-    font-weight: 700;
-}
-.storefront[data-home-template='magazine'] .product-stage {
-    border: 0;
-    border-block: 1px solid var(--home-ink);
+    border-block: 1px solid var(--home-line);
     background: transparent;
     padding-inline: 0;
-}
-.storefront[data-home-template='magazine'] .product-summary {
-    border-left: 1px solid var(--home-line);
-    padding-left: 32px;
-}
-.storefront[data-home-template='magazine'] .cart-summary {
-    background: transparent;
-    border-block: 2px solid var(--home-ink);
-    border-inline: 0;
-}
-.storefront[data-home-template='compact'] .shop-page-heading {
-    padding-bottom: 20px;
-}
-.storefront[data-home-template='compact'] .shop-page-heading h1 {
-    font-size: clamp(2rem, 4vw, 3rem);
-}
-.storefront[data-home-template='compact'] .shop-filters {
-    margin-top: 20px;
-    padding: 16px;
-}
-.storefront[data-home-template='compact'] .product-stage {
-    gap: 24px;
-    padding: 16px;
-}
-.storefront[data-home-template='compact'] .cart-layout {
-    gap: 24px;
-}
-.storefront[data-home-template='compact'] .cart-group article {
-    padding-block: 16px;
-    gap: 16px;
-}
-.storefront[data-home-template='compact'] .shop-related-products {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 @media (max-width: 1023px) {
     .storefront[data-home-template] .cart-summary {
@@ -289,13 +201,7 @@
         padding: 28px 18px;
     }
     .storefront[data-home-template] .shop-page-heading h1 {
-        font-size: 36px;
-    }
-    .storefront[data-home-template] .shop-page-heading {
-        padding-bottom: 24px;
-    }
-    .storefront[data-home-template='classic'] .shop-page-heading {
-        padding: 24px;
+        font-size: 32px;
     }
     .storefront[data-home-template] .product-stage {
         grid-template-columns: 1fr;
@@ -303,33 +209,17 @@
     }
     .storefront[data-home-template] .product-summary {
         padding: 16px 12px;
-        border-left: 0;
     }
     .storefront[data-home-template] .shop-related-products {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .storefront[data-home-template='compact'] .shop-related-products {
+    .storefront[data-home-template='commerce'] .shop-related-products {
         grid-template-columns: 1fr;
     }
     .storefront[data-home-template] .cart-summary {
         padding: 24px;
     }
-    .storefront[data-home-template='catalog'] .cart-items {
+    .storefront[data-home-template='enterprise'] .cart-items {
         padding: 18px;
-    }
-    .storefront[data-home-template='minimal'] .shop-product-grid,
-    .storefront[data-home-template='editorial'] .shop-product-grid,
-    .storefront[data-home-template='boutique'] .shop-product-grid,
-    .storefront[data-home-template='magazine'] .shop-product-grid,
-    .storefront[data-home-template='showcase'] .shop-product-grid {
-        gap: 20px 14px;
-    }
-}
-@media (prefers-reduced-motion: no-preference) {
-    .storefront[data-home-template] .store-primary-action {
-        transition: transform 180ms ease;
-    }
-    .storefront[data-home-template] .store-primary-action:active {
-        transform: scale(0.98);
     }
 }

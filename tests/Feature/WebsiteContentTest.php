@@ -115,12 +115,12 @@ class WebsiteContentTest extends TestCase
         $this->assertCount(12, $templates);
         $this->assertSame('en', config('app.locale'));
         $this->assertSame('en', config('app.fallback_locale'));
-        $this->assertSame('Everyday Blue', $templates['classic']['name']);
-        $this->assertSame('Rose Atelier', $templates['boutique']['name']);
-        $this->assertSame('GO Signature', $templates['go_signature']['name']);
-        $this->assertSame('GO Runway', $templates['go_runway']['name']);
+        $this->assertSame('Executive', $templates['executive']['name']);
+        $this->assertSame('Corporate', $templates['corporate']['name']);
+        $this->assertSame('Brand Standard', $templates['brand']['name']);
+        $this->assertSame('Heritage', $templates['heritage']['name']);
         $this->get('/')->assertInertia(fn (Assert $view) => $view
-            ->where('website.home_template', 'classic')->where('previewTemplate', null));
+            ->where('website.home_template', 'executive')->where('previewTemplate', null));
         $this->actingAs($this->admin)->get('/admin/website-settings')
             ->assertInertia(fn (Assert $view) => $view->has('homeTemplates', 12));
         foreach (array_keys($templates) as $template) {
@@ -135,14 +135,14 @@ class WebsiteContentTest extends TestCase
 
     public function test_home_template_preview_is_admin_only_and_does_not_publish(): void
     {
-        $this->get('/?home_template=editorial')->assertInertia(fn (Assert $view) => $view
-            ->where('previewTemplate', null)->where('website.home_template', 'classic'));
-        $this->actingAs(User::factory()->create())->get('/?home_template=editorial')
+        $this->get('/?home_template=publication')->assertInertia(fn (Assert $view) => $view
+            ->where('previewTemplate', null)->where('website.home_template', 'executive'));
+        $this->actingAs(User::factory()->create())->get('/?home_template=publication')
             ->assertInertia(fn (Assert $view) => $view->where('previewTemplate', null));
-        $this->actingAs($this->admin)->get('/?home_template=editorial')
+        $this->actingAs($this->admin)->get('/?home_template=publication')
             ->assertInertia(fn (Assert $view) => $view
-                ->where('previewTemplate', 'editorial')->where('website.home_template', 'classic'));
-        $this->get('/?home_template[]=editorial')->assertInertia(fn (Assert $view) => $view->where('previewTemplate', null));
+                ->where('previewTemplate', 'publication')->where('website.home_template', 'executive'));
+        $this->get('/?home_template[]=publication')->assertInertia(fn (Assert $view) => $view->where('previewTemplate', null));
         $this->put('/admin/website-settings', $this->settings(['home_template' => 'unknown']))
             ->assertSessionHasErrors('home_template');
         $this->put('/admin/website-settings', $this->settings(['home_template' => null]))
@@ -177,50 +177,50 @@ class WebsiteContentTest extends TestCase
             $this->get('/?home_template='.$template)->assertSessionHas(StorefrontPreview::SESSION_KEY, $template);
             foreach (['/products', '/products?search=Preview&sort=price_asc', '/products/preview-product', '/'] as $url) {
                 $this->get($url)->assertInertia(fn (Assert $view) => $view
-                    ->where('previewTemplate', $template)->where('website.home_template', 'classic'));
+                    ->where('previewTemplate', $template)->where('website.home_template', 'executive'));
             }
         }
-        $this->assertSame('classic', $settings->fresh()->home_template);
+        $this->assertSame('executive', $settings->fresh()->home_template);
         $this->assertSame(1, $settings->fresh()->version);
         $this->assertDatabaseCount('website_changes', 0);
     }
 
     public function test_exit_preview_restores_the_live_design_on_following_pages(): void
     {
-        $this->actingAs($this->admin)->get('/?home_template=boutique');
+        $this->actingAs($this->admin)->get('/?home_template=corporate');
         $this->get('/?home_template=live')->assertSessionMissing(StorefrontPreview::SESSION_KEY)
             ->assertInertia(fn (Assert $view) => $view->where('previewTemplate', null));
         $this->get('/products')->assertInertia(fn (Assert $view) => $view
-            ->where('previewTemplate', null)->where('website.home_template', 'classic'));
+            ->where('previewTemplate', null)->where('website.home_template', 'executive'));
     }
 
     public function test_preview_does_not_leak_to_customers_or_unverified_admins(): void
     {
-        $this->actingAs($this->admin)->get('/?home_template=boutique');
-        $this->actingAs(User::factory()->create())->get('/products?home_template=editorial')
+        $this->actingAs($this->admin)->get('/?home_template=corporate');
+        $this->actingAs(User::factory()->create())->get('/products?home_template=publication')
             ->assertSessionMissing(StorefrontPreview::SESSION_KEY)
             ->assertInertia(fn (Assert $view) => $view
-                ->where('previewTemplate', null)->where('website.home_template', 'classic'));
-        $this->withSession([StorefrontPreview::SESSION_KEY => 'spotlight'])->get('/cart')
+                ->where('previewTemplate', null)->where('website.home_template', 'executive'));
+        $this->withSession([StorefrontPreview::SESSION_KEY => 'brand'])->get('/cart')
             ->assertInertia(fn (Assert $view) => $view->where('previewTemplate', null));
         $this->admin->forceFill(['email_verified_at' => null])->save();
-        $this->actingAs($this->admin)->get('/?home_template=editorial')
+        $this->actingAs($this->admin)->get('/?home_template=publication')
             ->assertInertia(fn (Assert $view) => $view->where('previewTemplate', null));
     }
 
     public function test_saving_settings_exits_preview_and_publishes_the_selected_design(): void
     {
-        $this->actingAs($this->admin)->get('/?home_template=editorial');
-        $this->put('/admin/website-settings', $this->settings(['home_template' => 'boutique']))
+        $this->actingAs($this->admin)->get('/?home_template=publication');
+        $this->put('/admin/website-settings', $this->settings(['home_template' => 'corporate']))
             ->assertSessionHasNoErrors()->assertSessionMissing(StorefrontPreview::SESSION_KEY);
         $this->get('/products')->assertInertia(fn (Assert $view) => $view
-            ->where('previewTemplate', null)->where('website.home_template', 'boutique'));
+            ->where('previewTemplate', null)->where('website.home_template', 'corporate'));
     }
 
     public function test_invalid_preview_queries_clear_the_preview_without_publishing(): void
     {
-        $this->actingAs($this->admin)->get('/?home_template=boutique');
-        $this->get('/products?home_template[]=editorial')->assertSessionMissing(StorefrontPreview::SESSION_KEY)
+        $this->actingAs($this->admin)->get('/?home_template=corporate');
+        $this->get('/products?home_template[]=publication')->assertSessionMissing(StorefrontPreview::SESSION_KEY)
             ->assertInertia(fn (Assert $view) => $view->where('previewTemplate', null));
         $this->withSession([StorefrontPreview::SESSION_KEY => 'unknown'])->get('/products')
             ->assertInertia(fn (Assert $view) => $view->where('previewTemplate', null));
@@ -229,13 +229,13 @@ class WebsiteContentTest extends TestCase
 
     public function test_stale_template_changes_are_rejected_and_omission_preserves_selection(): void
     {
-        $this->actingAs($this->admin)->put('/admin/website-settings', $this->settings(['home_template' => 'boutique']))
+        $this->actingAs($this->admin)->put('/admin/website-settings', $this->settings(['home_template' => 'corporate']))
             ->assertSessionHasNoErrors();
-        $this->put('/admin/website-settings', $this->settings(['home_template' => 'compact']))
+        $this->put('/admin/website-settings', $this->settings(['home_template' => 'commerce']))
             ->assertSessionHasErrors('version');
         $this->put('/admin/website-settings', $this->settings(['version' => 2]))
             ->assertSessionHasNoErrors();
-        $this->assertSame('boutique', WebsiteSetting::current()->home_template);
+        $this->assertSame('corporate', WebsiteSetting::current()->home_template);
     }
 
     public function test_brand_migration_updates_the_old_name_but_preserves_custom_names(): void
@@ -255,6 +255,34 @@ class WebsiteContentTest extends TestCase
 
         $this->assertSame('Custom Store', $settings->fresh()->website_name);
         $this->assertSame(2, $settings->fresh()->version);
+    }
+
+    public function test_replacement_migration_retires_old_designs_without_changing_branding(): void
+    {
+        $settings = WebsiteSetting::current();
+        $settings->update(['home_template' => 'go_runway', 'website_name' => 'Custom Store']);
+        $migration = require database_path('migrations/2026_12_03_000001_replace_legacy_home_templates.php');
+        $migration->up();
+        $this->assertSame('executive', $settings->fresh()->home_template);
+        $this->assertSame('Custom Store', $settings->fresh()->website_name);
+        $this->assertSame(2, $settings->fresh()->version);
+
+        $settings->update(['home_template' => 'heritage']);
+        $migration->up();
+        $this->assertSame('heritage', $settings->fresh()->home_template);
+        $this->assertSame(2, $settings->fresh()->version);
+    }
+
+    public function test_retired_templates_cannot_be_published_or_previewed(): void
+    {
+        $this->actingAs($this->admin);
+        foreach (['classic', 'minimal', 'editorial', 'spotlight', 'catalog', 'boutique',
+            'showcase', 'discovery', 'magazine', 'compact', 'go_signature', 'go_runway'] as $template) {
+            $this->put('/admin/website-settings', $this->settings(['home_template' => $template]))
+                ->assertSessionHasErrors('home_template');
+            $this->get('/?home_template='.$template)->assertInertia(fn (Assert $view) => $view
+                ->where('previewTemplate', null)->where('website.home_template', 'executive'));
+        }
     }
 
     public function test_only_verified_admins_can_manage_website_settings_and_banners(): void

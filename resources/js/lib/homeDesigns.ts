@@ -1,101 +1,108 @@
-export const homeDesigns: Record<
-    string,
-    {
-        headline: string;
-        intro: string;
-        label: string;
-        featured: string;
-        latest: string;
-    }
-> = {
-    classic: {
-        headline: 'Good things.\nEvery day.',
-        intro: 'Thoughtful finds for the way you live. Discover your next everyday favourite.',
-        label: 'Made for your everyday',
-        featured: 'Everyday favourites',
-        latest: 'Just landed',
+export type HomeDesign = {
+    headline: string;
+    intro: string;
+    label: string;
+    featured: string;
+    latest: string;
+    categoryFirst?: boolean;
+    latestFirst?: boolean;
+    primaryHref?: string;
+    primaryLabel?: string;
+};
+
+export const homeDesigns: Record<string, HomeDesign> = {
+    executive: {
+        headline: 'Your everyday,\nwell considered.',
+        intro: 'Discover our product collection and membership options in one straightforward shopping experience.',
+        label: 'The executive collection',
+        featured: 'Selected products',
+        latest: 'Latest additions',
     },
-    minimal: {
-        headline: 'Less, but\nbetter.',
-        intro: 'A considered collection. Nothing extra. Just the things you reach for, again and again.',
-        label: 'A considered collection',
-        featured: 'The essentials',
-        latest: 'New additions',
-    },
-    editorial: {
-        headline: 'The art of\neveryday living.',
-        intro: 'Objects worth knowing. Explore the stories and small details behind your everyday essentials.',
-        label: 'The everyday journal',
-        featured: 'Objects with a story',
-        latest: 'Fresh perspectives',
-    },
-    spotlight: {
-        headline: 'Make room for\nsomething good.',
-        intro: 'Your everyday, seen in a different light. Meet the collection.',
-        label: 'The spotlight collection',
-        featured: 'In the spotlight',
-        latest: 'The latest arrivals',
-    },
-    catalog: {
-        headline: 'Your next great\nfind starts here.',
-        intro: 'Explore the categories. Find your favourites. Make everyday shopping a little easier.',
-        label: 'Welcome to your marketplace',
-        featured: 'Shop the favourites',
-        latest: 'New in store',
-    },
-    boutique: {
-        headline: 'A little more\nyou.',
-        intro: 'Personal touches. Thoughtful details. Find the pieces that feel right at home in your world.',
-        label: 'The personal collection',
-        featured: 'The boutique edit',
-        latest: 'Recently discovered',
-    },
-    showcase: {
-        headline: 'Everyday.\nExtraordinary.',
-        intro: 'Simple objects. A different perspective. Take a closer look at the collection.',
-        label: 'Objects for living',
-        featured: 'On display',
-        latest: 'New objects',
-    },
-    discovery: {
-        headline: 'Find your\neveryday good.',
-        intro: 'Follow your curiosity. Discover useful things, fresh ideas and favourites waiting to happen.',
-        label: 'A fresh way to discover',
-        featured: 'Good things to discover',
-        latest: 'Fresh finds',
-    },
-    magazine: {
-        headline: 'Small things.\nBig difference.',
-        intro: 'The objects, ideas and everyday favourites on our radar. This is your next good read.',
-        label: 'Your everyday edit',
-        featured: 'The cover collection',
-        latest: 'On our radar',
-    },
-    compact: {
-        headline: 'Find it.\nMake it yours.',
-        intro: 'Straight to the good stuff. Browse, search and shop your everyday essentials.',
-        label: 'Your everyday shop',
-        featured: 'Popular picks',
+    corporate: {
+        headline: 'A considered\ncollection.',
+        intro: 'Explore useful products, clear information and a convenient way to shop with GO CSITI.',
+        label: 'The corporate collection',
+        featured: 'Featured collection',
         latest: 'Recently added',
     },
-    go_signature: {
-        headline: 'Find your\nkind of good.',
-        intro: 'Colour your everyday with thoughtful finds, useful favourites and a little more possibility.',
-        label: 'The GO CSITI signature',
-        featured: 'The signature selection',
-        latest: 'Fresh from GO CSITI',
+    enterprise: {
+        headline: 'Find the right\nproduct for you.',
+        intro: 'Browse by category, compare product details and make an informed choice.',
+        label: 'The enterprise collection',
+        featured: 'Featured products',
+        latest: 'New in the catalogue',
+        categoryFirst: true,
     },
-    go_runway: {
-        headline: 'Good things.\nGo further.',
-        intro: 'Your next favourite deserves the spotlight. Discover the GO CSITI collection in a whole new light.',
-        label: 'The GO CSITI runway',
-        featured: 'Ready for your everyday',
-        latest: 'Next on the runway',
+    monochrome: {
+        headline: 'Essentials.\nWithout excess.',
+        intro: 'A focused selection of products for everyday use, presented with clarity.',
+        label: 'The monochrome collection',
+        featured: 'Essential selections',
+        latest: 'New essentials',
+    },
+    brand: {
+        headline: 'Discover the\nGO CSITI collection.',
+        intro: 'Products, membership and your account, brought together in one place.',
+        label: 'The brand collection',
+        featured: 'Explore our selection',
+        latest: 'New to the collection',
+    },
+    institution: {
+        headline: 'Products, membership\nand more.',
+        intro: 'Find product information, explore our categories and manage your shopping with confidence.',
+        label: 'The institutional collection',
+        featured: 'Products of interest',
+        latest: 'New additions',
+        categoryFirst: true,
+    },
+    publication: {
+        headline: 'A considered view\nof everyday living.',
+        intro: 'Take a closer look at our products, their details and their place in your everyday routine.',
+        label: 'The publication collection',
+        featured: 'From the collection',
+        latest: 'The latest selection',
+    },
+    showroom: {
+        headline: 'Explore every\ndetail.',
+        intro: 'View our products up close and find the information you need before making your choice.',
+        label: 'The showroom collection',
+        featured: 'In the showroom',
+        latest: 'Recently introduced',
+    },
+    curated: {
+        headline: 'A collection,\ncarefully selected.',
+        intro: 'Browse our selection of everyday products and discover the options that suit you.',
+        label: 'The curated collection',
+        featured: 'Curated selections',
+        latest: 'New selections',
+    },
+    commerce: {
+        headline: 'Browse, compare\nand choose.',
+        intro: 'Search our catalogue, review the details and find your next everyday essential.',
+        label: 'The commerce collection',
+        featured: 'Browse the collection',
+        latest: 'Latest products',
+        categoryFirst: true,
+    },
+    membership: {
+        headline: 'More from\nyour membership.',
+        intro: 'Explore VIP membership, discover available options and stay connected through your account.',
+        label: 'The membership collection',
+        featured: 'Discover our products',
+        latest: 'Recently available',
+        primaryHref: '/vip-membership',
+        primaryLabel: 'Explore membership',
+    },
+    heritage: {
+        headline: 'Everyday quality.\nLasting appeal.',
+        intro: 'A straightforward collection of products for daily life, supported by clear information and personal connection.',
+        label: 'The heritage collection',
+        featured: 'The main collection',
+        latest: 'New arrivals',
+        latestFirst: true,
     },
 };
 
-/** The server only shares a preview for verified administrators. Its session
- * selection follows navigation without changing the published website setting. */
 export function resolveStorefrontTemplate(
     component: string,
     saved: unknown,
@@ -108,9 +115,8 @@ export function resolveStorefrontTemplate(
             'public/Product',
             'public/Cart',
         ].includes(component)
-    ) {
+    )
         return undefined;
-    }
     const selection =
         typeof preview === 'string' &&
         Object.prototype.hasOwnProperty.call(homeDesigns, preview)
@@ -119,5 +125,5 @@ export function resolveStorefrontTemplate(
     return typeof selection === 'string' &&
         Object.prototype.hasOwnProperty.call(homeDesigns, selection)
         ? selection
-        : 'classic';
+        : 'executive';
 }

@@ -7,7 +7,7 @@ import { homeDesigns } from '@/lib/homeDesigns';
 vi.mock('@inertiajs/vue3', () => ({
     usePage: () => ({
         props: {
-            website: { website_name: 'Test store', home_template: 'boutique' },
+            website: { website_name: 'Test store', home_template: 'corporate' },
             copy: {
                 headline: 'Everyday essentials',
                 intro: 'Explore our collection.',
@@ -84,10 +84,12 @@ describe('home templates', () => {
     );
     it('uses the published selection without showing the preview notice', () => {
         const root = mount();
-        expect(root.querySelector('[data-template="boutique"]')).not.toBeNull();
+        expect(
+            root.querySelector('[data-template="corporate"]'),
+        ).not.toBeNull();
         expect(root.querySelector('.template-preview-note')).toBeNull();
         expect(root.querySelector('h1')?.textContent).toBe(
-            'A little more\nyou.',
+            'A considered\ncollection.',
         );
     });
     it.each(Object.keys(homeDesigns))(
@@ -111,7 +113,7 @@ describe('home templates', () => {
         },
     );
     it('preserves published banners instead of replacing them with the fallback hero', () => {
-        const root = mount('editorial', [{ id: 1 }]);
+        const root = mount('publication', [{ id: 1 }]);
         expect(root.querySelector('section')?.textContent).toBe(
             'Published banner',
         );

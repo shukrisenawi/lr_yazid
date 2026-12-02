@@ -29,7 +29,7 @@ defineProps<{ product: ProductCardData }>();
             </div>
             <p
                 v-if="product.category"
-                class="mt-4 text-xs text-muted-foreground"
+                class="product-card-category mt-4 text-xs text-muted-foreground"
             >
                 {{ product.category.name }}
             </p>

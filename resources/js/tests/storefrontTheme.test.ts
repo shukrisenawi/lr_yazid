@@ -8,7 +8,7 @@ const state = vi.hoisted(() => ({
     props: {
         previewTemplate: null as string | null,
         website: {
-            home_template: 'classic',
+            home_template: 'executive',
             website_name: 'Test store',
             footer_information: 'Our store.',
             social_links: [],
@@ -99,18 +99,18 @@ describe.each([
 });
 describe('storefront theme resolution', () => {
     it('updates the theme when the published setting changes during navigation', async () => {
-        const root = mount('public/Products', 'minimal');
-        reactive(state).props.website.home_template = 'boutique';
+        const root = mount('public/Products', 'monochrome');
+        reactive(state).props.website.home_template = 'corporate';
         await nextTick();
         expect(
             root
                 .querySelector('.storefront')
                 ?.getAttribute('data-home-template'),
-        ).toBe('boutique');
+        ).toBe('corporate');
     });
     it('keeps the server-authorized preview and exit controls across shopping navigation', async () => {
-        state.props.previewTemplate = 'spotlight';
-        const root = mount('public/Home', 'minimal');
+        state.props.previewTemplate = 'brand';
+        const root = mount('public/Home', 'monochrome');
         for (const page of [
             'public/Home',
             'public/Products',
@@ -123,7 +123,7 @@ describe('storefront theme resolution', () => {
                 root
                     .querySelector('.storefront')
                     ?.getAttribute('data-home-template'),
-            ).toBe('spotlight');
+            ).toBe('brand');
             expect(
                 root.querySelector('.template-preview-note')?.textContent,
             ).toContain('Your live website is unchanged');
@@ -138,27 +138,31 @@ describe('storefront theme resolution', () => {
             root
                 .querySelector('.storefront')
                 ?.getAttribute('data-home-template'),
-        ).toBe('minimal');
+        ).toBe('monochrome');
         expect(root.querySelector('.template-preview-note')).toBeNull();
     });
     it('falls back safely and leaves unrelated pages untouched', () => {
         expect(resolveStorefrontTemplate('public/Products', 'unknown')).toBe(
-            'classic',
+            'executive',
         );
         expect(resolveStorefrontTemplate('public/Cart', undefined)).toBe(
-            'classic',
+            'executive',
         );
         expect(resolveStorefrontTemplate('public/Product', '__proto__')).toBe(
-            'classic',
+            'executive',
         );
         expect(
-            resolveStorefrontTemplate('public/Products', 'minimal', 'unknown'),
-        ).toBe('minimal');
+            resolveStorefrontTemplate(
+                'public/Products',
+                'monochrome',
+                'unknown',
+            ),
+        ).toBe('monochrome');
         expect(
-            resolveStorefrontTemplate('public/Checkout', 'boutique'),
+            resolveStorefrontTemplate('public/Checkout', 'corporate'),
         ).toBeUndefined();
         expect(
-            resolveStorefrontTemplate('admin/website/Settings', 'boutique'),
+            resolveStorefrontTemplate('admin/website/Settings', 'corporate'),
         ).toBeUndefined();
     });
 });

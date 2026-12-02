@@ -27,7 +27,7 @@ class CatalogController extends Controller
         }
 
         $preview = app(StorefrontPreview::class)->template($request);
-        $limit = ($preview ?? WebsiteSetting::query()->whereKey(1)->value('home_template')) === 'compact' ? 5 : 4;
+        $limit = ($preview ?? WebsiteSetting::query()->whereKey(1)->value('home_template')) === 'commerce' ? 6 : 4;
 
         return Inertia::render('public/Home', [
             'banners' => HomepageBanner::visible(),

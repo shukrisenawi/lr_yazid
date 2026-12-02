@@ -25,10 +25,12 @@ const props = defineProps<{
 const page = usePage();
 const template = computed(
     () =>
-        props.previewTemplate ?? page.props.website.home_template ?? 'classic',
+        props.previewTemplate ??
+        page.props.website.home_template ??
+        'executive',
 );
 const design = computed(
-    () => homeDesigns[template.value] ?? homeDesigns.classic,
+    () => homeDesigns[template.value] ?? homeDesigns.executive,
 );
 const products = computed(() => [
     ...new Map(
@@ -44,9 +46,7 @@ const heroProps = computed(() => ({
     categories: props.categories,
     siteName: page.props.website.website_name,
 }));
-const categoryFirst = computed(() =>
-    ['catalog', 'discovery', 'compact'].includes(template.value),
-);
+const categoryFirst = computed(() => design.value.categoryFirst);
 const sections = computed(() => {
     const featured = {
         key: 'featured',
@@ -59,7 +59,7 @@ const sections = computed(() => {
         products: props.latest,
     };
     return (
-        template.value === 'discovery' ? [latest, featured] : [featured, latest]
+        design.value.latestFirst ? [latest, featured] : [featured, latest]
     ).filter((section) => section.products.length);
 });
 </script>

@@ -32,7 +32,7 @@ class WebsiteSetting extends Model
 
         return [
             'website_name' => $settings->website_name ?? __('interface.brand'),
-            'home_template' => array_key_exists($settings->home_template ?? '', config('home_templates')) ? $settings->home_template : 'classic',
+            'home_template' => array_key_exists($settings->home_template ?? '', config('home_templates')) ? $settings->home_template : 'executive',
             'logo_url' => $settings?->logo_path ? Storage::disk('public')->url($settings->logo_path) : null,
             'favicon_url' => $settings?->favicon_path ? Storage::disk('public')->url($settings->favicon_path) : null,
             'contact_email' => $settings?->contact_email,

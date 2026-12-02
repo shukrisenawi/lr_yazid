@@ -89,18 +89,18 @@ Sale times use Asia/Kuala_Lumpur. Archiving never deletes product records.
 ## Homepage design templates
 
 Open **Admin → Website → Website settings → Homepage design** to choose from twelve
-distinct layouts: Everyday Blue, Quiet Studio, The Journal, After Hours,
-Market Square, Rose Atelier, Object Gallery, Greenhouse, The Daily Edit,
-Quick Shop, GO Signature and GO Runway. Each has its own hero composition, palette and product presentation.
-The two GO designs use the supplied GO CSITI logo's violet, magenta and white:
-GO Signature has a bright framed-photo composition, while GO Runway has a deep
-plum canvas, circular product stage and a shoppable product rail. The supplied
+formal, professional layouts: Executive, Corporate, Enterprise, Monochrome,
+Brand Standard, Institutional, Publication, Showroom, Curated, Commerce,
+Membership and Heritage. Each has its own hero composition, restrained palette
+and product presentation. The former twelve designs have been retired. The supplied
 square logo is included at `public/images/brand/go-csiti.webp` as the default
 brand image; administrator-uploaded logo and favicon overrides are preserved.
 The gallery includes visual previews. Use **Preview this design** to open the real homepage without
 publishing changes, then **Save changes** to activate the selection. Existing
 banners, products and categories are retained. Preview overrides are admin-only;
-visitors always receive the published layout. The default remains Everyday Blue.
+visitors always receive the published layout. Executive is the default.
+The replacement migration moves retired selections to Executive without changing
+the logo, content, products or membership settings.
 The saved design also applies to Products, Product Details and Cart, including
 direct visits: colours, typography, product cards, form controls and cart summary
 surfaces use the same design. Admin previews also follow navigation from Home to

@@ -7,10 +7,16 @@ defineProps<{
     href?: string;
     caption?: string;
     priority?: boolean;
+    contain?: boolean;
 }>();
 </script>
 <template>
-    <component :is="href ? Link : 'div'" :href="href" class="design-image">
+    <component
+        :is="href ? Link : 'div'"
+        :href="href"
+        class="design-image"
+        :class="{ 'image-contain': contain }"
+    >
         <img
             :src="src"
             :alt="alt"
