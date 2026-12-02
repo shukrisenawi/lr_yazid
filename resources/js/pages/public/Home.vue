@@ -27,7 +27,11 @@ const heroProduct = computed(() =>
         <div v-if="banners.length" class="brand-backdrop">
             <HomeBanner :banners="banners" />
         </div>
-        <section v-else class="brand-hero relative isolate overflow-hidden">
+        <section
+            v-else
+            class="brand-hero banner-colour-field relative isolate overflow-hidden"
+            data-background="sunshine"
+        >
             <div
                 class="relative mx-auto grid max-w-7xl items-center gap-10 px-6 py-12 md:grid-cols-[1.1fr_0.9fr] md:py-16"
             >
@@ -180,22 +184,10 @@ const heroProduct = computed(() =>
     padding-bottom: 24px;
 }
 .brand-hero {
-    margin: 24px auto 0;
-    max-width: 1280px;
-    border: 1px solid var(--soft-border);
-    border-radius: 24px;
-    background:
-        radial-gradient(
-            ellipse at 85% 15%,
-            rgb(67 141 224 / 12%),
-            transparent 58%
-        ),
-        radial-gradient(
-            ellipse at 10% 100%,
-            rgb(255 152 0 / 7%),
-            transparent 50%
-        ),
-        var(--soft-panel);
+    margin: 0;
+    max-width: none;
+    border: 0;
+    border-radius: 0;
 }
 .brand-backdrop {
     display: flow-root;
@@ -247,10 +239,6 @@ const heroProduct = computed(() =>
     background: var(--soft-tint);
 }
 @media (max-width: 767px) {
-    .brand-hero {
-        margin: 12px;
-        border-radius: 20px;
-    }
     .hero-art {
         max-width: 300px;
     }

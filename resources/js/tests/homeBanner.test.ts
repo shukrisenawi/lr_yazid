@@ -50,6 +50,16 @@ function mount(items: PublicBanner[]) {
     return root;
 }
 describe('homepage banners', () => {
+    it('uses a cheerful default and switches to each slide background theme', async () => {
+        const root = mount([banners[0], { ...banners[1], background_theme: 'mint' }]);
+        const section = root.querySelector('section')!;
+        expect(section.dataset.background).toBe('sunshine');
+        expect(section.classList.contains('w-full')).toBe(true);
+        expect(section.classList.contains('max-w-7xl')).toBe(false);
+        root.querySelectorAll('button')[1].click();
+        await nextTick();
+        expect(section.dataset.background).toBe('mint');
+    });
     it('renders the initial banner with escaped copy and an internal destination', () => {
         const root = mount(banners);
         expect(root.querySelector('h1')?.textContent).toBe(

@@ -57,7 +57,7 @@ class WebsiteContentService
                 if ($banner->exists) {
                     $this->checkVersion($banner, $data['version']);
                 }
-                $banner->fill(Arr::only($data, ['title', 'subtitle', 'image_alt', 'link_label', 'link_path', 'status', 'position', 'starts_at', 'ends_at']));
+                $banner->fill(Arr::only($data, ['title', 'subtitle', 'background_theme', 'image_alt', 'link_label', 'link_path', 'status', 'position', 'starts_at', 'ends_at']));
                 if (! empty($data['image'])) {
                     $path = app(ProductImageService::class)->store($data['image'], 'banners');
                     $paths[] = $path;

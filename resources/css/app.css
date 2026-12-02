@@ -220,6 +220,58 @@
     }
 }
 
+/* Shared by the full-width slider and its admin colour preview. */
+.banner-colour-field[data-background] {
+    --banner-first: #ffc94c;
+    --banner-second: #ffac94;
+    --banner-third: #ffed9f;
+    background:
+        radial-gradient(
+            ellipse at 100% 0%,
+            color-mix(in srgb, var(--banner-second) 48%, transparent),
+            transparent 65%
+        ),
+        radial-gradient(
+            ellipse at 0% 100%,
+            color-mix(in srgb, var(--banner-first) 42%, transparent),
+            transparent 65%
+        ),
+        linear-gradient(
+            115deg,
+            color-mix(in srgb, var(--banner-third) 28%, var(--background)),
+            var(--background)
+        );
+}
+.banner-colour-field[data-background='sky'] {
+    --banner-first: #72c7f4;
+    --banner-second: #70ded5;
+    --banner-third: #b9e8ff;
+}
+.banner-colour-field[data-background='mint'] {
+    --banner-first: #8cdbaf;
+    --banner-second: #e0e889;
+    --banner-third: #c2f1d7;
+}
+.banner-colour-field[data-background='rose'] {
+    --banner-first: #f4a3c1;
+    --banner-second: #ffc093;
+    --banner-third: #f9d0e1;
+}
+.dark .banner-colour-field {
+    background:
+        radial-gradient(
+            ellipse at 100% 0%,
+            color-mix(in srgb, var(--banner-second) 16%, transparent),
+            transparent 65%
+        ),
+        radial-gradient(
+            ellipse at 0% 100%,
+            color-mix(in srgb, var(--banner-first) 18%, transparent),
+            transparent 65%
+        ),
+        var(--background);
+}
+
 .storefront-header {
     border-top: 3px solid var(--brand-orange);
 }

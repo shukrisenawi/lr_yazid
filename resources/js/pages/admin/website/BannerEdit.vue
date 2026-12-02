@@ -11,6 +11,7 @@ const form = useForm({
     _method: props.banner ? 'put' : 'post',
     title: props.banner?.title ?? '',
     subtitle: props.banner?.subtitle ?? '',
+    background_theme: props.banner?.background_theme ?? 'sunshine',
     image: null as File | null,
     image_alt: props.banner?.image_alt ?? '',
     link_label: props.banner?.link_label ?? '',
@@ -78,6 +79,34 @@ function save() {
                 :alt="form.image_alt"
                 class="aspect-[5/4] max-h-64 max-w-full rounded-md object-cover"
             />
+            <fieldset class="space-y-3">
+                <legend class="text-sm font-medium">Slide background</legend>
+                <label class="grid gap-2 text-sm">
+                    Colour theme
+                    <select
+                        v-model="form.background_theme"
+                        class="rounded-md border bg-background p-2.5"
+                    >
+                        <option value="sunshine">
+                            Sunshine · yellow &amp; peach
+                        </option>
+                        <option value="sky">Sky · blue &amp; aqua</option>
+                        <option value="mint">Mint · green &amp; lemon</option>
+                        <option value="rose">Rose · pink &amp; peach</option>
+                    </select>
+                </label>
+                <div
+                    class="banner-colour-field rounded-lg border px-6 py-8"
+                    :data-background="form.background_theme"
+                >
+                    <p class="font-semibold">
+                        {{ form.title || 'Your slide title' }}
+                    </p>
+                    <p class="mt-2 text-sm text-muted-foreground">
+                        Background preview · full-width on your homepage
+                    </p>
+                </div>
+            </fieldset>
             <label class="grid gap-2 text-sm"
                 ><span
                     >{{ copy.image }}

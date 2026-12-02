@@ -45,102 +45,95 @@ watch(
 <template>
     <section
         v-if="current"
-        class="banner-slider relative isolate mx-auto max-w-7xl overflow-hidden px-6 py-12 md:py-16"
+        class="banner-slider banner-colour-field relative isolate w-full overflow-hidden"
+        :data-background="current.background_theme || 'sunshine'"
         aria-roledescription="carousel"
         :aria-label="copy.banners"
         @mouseenter="hovered = true"
         @mouseleave="hovered = false"
         @focusin="paused = true"
     >
-        <div class="relative grid items-center gap-8 md:grid-cols-2 md:gap-12">
-            <div class="min-w-0">
-                <h1
-                    class="max-w-xl text-4xl leading-[1.1] font-semibold tracking-tight [overflow-wrap:anywhere] lg:text-5xl"
-                >
-                    {{ current.title }}
-                </h1>
-                <p
-                    v-if="current.subtitle"
-                    class="mt-5 max-w-lg text-lg leading-relaxed [overflow-wrap:anywhere] text-stone-600 dark:text-stone-400"
-                >
-                    {{ current.subtitle }}
-                </p>
-                <Link
-                    v-if="current.link_path && current.link_label"
-                    :href="current.link_path"
-                    class="mt-7 inline-flex max-w-full items-center gap-4 rounded-md bg-emerald-800 px-5 py-3 text-sm font-medium text-white hover:bg-emerald-900"
-                    >{{ current.link_label
-                    }}<ArrowUpRight :size="18" class="shrink-0"
-                /></Link>
+        <div class="relative mx-auto max-w-7xl px-6 py-12 md:py-16">
+            <div
+                class="relative grid items-center gap-8 md:grid-cols-2 md:gap-12"
+            >
+                <div class="min-w-0">
+                    <h1
+                        class="max-w-xl text-4xl leading-[1.1] font-semibold tracking-tight [overflow-wrap:anywhere] lg:text-5xl"
+                    >
+                        {{ current.title }}
+                    </h1>
+                    <p
+                        v-if="current.subtitle"
+                        class="mt-5 max-w-lg text-lg leading-relaxed [overflow-wrap:anywhere] text-stone-600 dark:text-stone-400"
+                    >
+                        {{ current.subtitle }}
+                    </p>
+                    <Link
+                        v-if="current.link_path && current.link_label"
+                        :href="current.link_path"
+                        class="mt-7 inline-flex max-w-full items-center gap-4 rounded-md bg-emerald-800 px-5 py-3 text-sm font-medium text-white hover:bg-emerald-900"
+                        >{{ current.link_label
+                        }}<ArrowUpRight :size="18" class="shrink-0"
+                    /></Link>
+                </div>
+                <img
+                    :key="current.id"
+                    :src="current.image_url"
+                    :alt="current.image_alt || ''"
+                    width="1000"
+                    height="800"
+                    :fetchpriority="index === 0 ? 'high' : 'auto'"
+                    class="aspect-[5/4] w-full rounded-lg object-cover"
+                />
             </div>
             <img
-                :key="current.id"
                 :src="current.image_url"
-                :alt="current.image_alt || ''"
+                alt=""
+                aria-hidden="true"
+                class="banner-atmosphere"
                 width="1000"
                 height="800"
-                :fetchpriority="index === 0 ? 'high' : 'auto'"
-                class="aspect-[5/4] w-full rounded-lg object-cover"
             />
-        </div>
-        <img
-            :src="current.image_url"
-            alt=""
-            aria-hidden="true"
-            class="banner-atmosphere"
-            width="1000"
-            height="800"
-        />
-        <div
-            v-if="banners.length > 1"
-            role="group"
-            :aria-label="copy.slide"
-            class="relative mt-6 flex flex-wrap gap-3"
-        >
-            <button
-                v-for="(banner, itemIndex) in banners"
-                :key="banner.id"
-                type="button"
-                :aria-label="`${copy.slide} ${itemIndex + 1}: ${banner.title}`"
-                :aria-pressed="index === itemIndex"
-                class="min-h-11 min-w-11 rounded-md border px-4 text-sm hover:underline"
-                :class="
-                    index === itemIndex
-                        ? 'border-emerald-800 bg-emerald-800 text-white'
-                        : 'border-stone-400 dark:border-stone-600'
-                "
-                @click="selectBanner(itemIndex)"
+            <div
+                v-if="banners.length > 1"
+                role="group"
+                :aria-label="copy.slide"
+                class="relative mt-6 flex flex-wrap gap-3"
             >
-                {{ itemIndex + 1 }}
-            </button>
-            <button
-                type="button"
-                class="min-h-11 rounded-md border border-stone-400 px-4 text-sm hover:underline dark:border-stone-600"
-                @click="paused = !paused"
-            >
-                {{ paused ? copy.playSlides : copy.pauseSlides }}
-            </button>
+                <button
+                    v-for="(banner, itemIndex) in banners"
+                    :key="banner.id"
+                    type="button"
+                    :aria-label="`${copy.slide} ${itemIndex + 1}: ${banner.title}`"
+                    :aria-pressed="index === itemIndex"
+                    class="min-h-11 min-w-11 rounded-md border px-4 text-sm hover:underline"
+                    :class="
+                        index === itemIndex
+                            ? 'border-emerald-800 bg-emerald-800 text-white'
+                            : 'border-stone-400 dark:border-stone-600'
+                    "
+                    @click="selectBanner(itemIndex)"
+                >
+                    {{ itemIndex + 1 }}
+                </button>
+                <button
+                    type="button"
+                    class="min-h-11 rounded-md border border-stone-400 px-4 text-sm hover:underline dark:border-stone-600"
+                    @click="paused = !paused"
+                >
+                    {{ paused ? copy.playSlides : copy.pauseSlides }}
+                </button>
+            </div>
         </div>
     </section>
 </template>
 
 <style scoped>
 .banner-slider {
-    margin-block: 24px;
-    border: 1px solid var(--soft-border, var(--border));
-    border-radius: 24px;
-    background:
-        radial-gradient(
-            ellipse at 90% 5%,
-            rgb(67 141 224 / 12%),
-            transparent 60%
-        ),
-        radial-gradient(
-            ellipse at 5% 100%,
-            rgb(255 152 0 / 7%),
-            transparent 50%
-        ),
-        color-mix(in srgb, var(--background) 72%, transparent);
+    margin: 0;
+    border: 0;
+    border-radius: 0;
 }
 .banner-atmosphere {
     position: absolute;
@@ -150,15 +143,9 @@ watch(
     height: 130%;
     max-width: none;
     object-fit: cover;
-    opacity: 0.09;
+    opacity: 0.04;
     filter: blur(64px);
     pointer-events: none;
-}
-@media (max-width: 767px) {
-    .banner-slider {
-        margin: 12px;
-        border-radius: 20px;
-    }
 }
 @media (prefers-reduced-transparency: reduce) {
     .banner-slider {

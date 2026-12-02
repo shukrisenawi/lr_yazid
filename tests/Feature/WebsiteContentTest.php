@@ -53,6 +53,26 @@ class WebsiteContentTest extends TestCase
         return HomepageBanner::latest('id')->firstOrFail();
     }
 
+    public function test_banner_background_can_be_saved_updated_and_published(): void
+    {
+        $banner = $this->createBanner(['background_theme' => 'mint',
+            'status' => 'published', 'image' => UploadedFile::fake()->image('banner.jpg', 1000, 800)]);
+        $this->assertSame('mint', $banner->background_theme);
+        $this->get('/')->assertInertia(fn (Assert $view) => $view->where('banners.0.background_theme', 'mint'));
+        $this->put("/admin/banners/$banner->id", $this->banner([
+            'version' => 1, 'background_theme' => 'rose',
+        ]))->assertSessionHasNoErrors();
+        $this->assertSame('rose', $banner->fresh()->background_theme);
+    }
+
+    public function test_banner_background_defaults_and_rejects_unknown_themes(): void
+    {
+        $banner = $this->createBanner();
+        $this->assertSame('sunshine', $banner->background_theme);
+        $this->post('/admin/banners', $this->banner(['background_theme' => 'url(evil)']))
+            ->assertSessionHasErrors('background_theme');
+    }
+
     public function test_general_settings_have_safe_defaults_before_any_admin_visit(): void
     {
         $this->get('/')->assertSee('data-inertia="website-icon"', false)->assertInertia(fn (Assert $view) => $view

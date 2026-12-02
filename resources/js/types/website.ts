@@ -9,6 +9,7 @@ export type Website = {
     social_links: { label: string; url: string }[];
 };
 export type Banner = {
+    background_theme?: 'sunshine' | 'sky' | 'mint' | 'rose';
     id: number;
     title: string;
     subtitle: string | null;
@@ -23,5 +24,11 @@ export type Banner = {
 };
 export type PublicBanner = Pick<
     Banner,
-    'id' | 'title' | 'subtitle' | 'image_alt' | 'link_label' | 'link_path'
+    | 'id'
+    | 'title'
+    | 'subtitle'
+    | 'image_alt'
+    | 'link_label'
+    | 'link_path'
+    | 'background_theme'
 > & { image_url: string };
