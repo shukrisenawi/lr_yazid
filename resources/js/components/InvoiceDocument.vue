@@ -80,20 +80,13 @@ defineProps<{ invoice: Invoice; summary?: boolean }>();
                     <dt>{{ summary ? 'Order date' : copy.paid }}</dt>
                     <dd>{{ dateTime(invoice.snapshot.paid_at) }}</dd>
                 </div>
-                <div>
-                    <dt>Currency</dt>
-                    <dd>{{ invoice.snapshot.currency }}</dd>
-                </div>
             </dl>
         </div>
 
         <div class="document-table-scroll">
             <table class="document-table">
                 <caption class="sr-only">
-                    Invoice items and prices in
-                    {{
-                        invoice.snapshot.currency
-                    }}
+                    Items and prices
                 </caption>
                 <thead>
                     <tr>
@@ -160,7 +153,6 @@ defineProps<{ invoice: Invoice; summary?: boolean }>();
                 <div class="grand-total">
                     <dt>
                         {{ summary ? 'Order total' : 'Total paid' }}
-                        <span>{{ invoice.snapshot.currency }}</span>
                     </dt>
                     <dd>{{ money(invoice.snapshot.total_sen) }}</dd>
                 </div>

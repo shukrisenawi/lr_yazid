@@ -74,7 +74,6 @@
                         <p style="margin:0 0 8px; overflow-wrap:anywhere;">{{ $snapshot['payment_reference'] }}</p>
                         <p style="margin:0; font-size:10px; color:#56665e;">Payment date (MYT)</p>
                         <p style="margin:0;">{{ $date($snapshot['paid_at']) }}</p>
-                        <p style="margin:8px 0 0;">Currency: {{ $snapshot['currency'] }}</p>
                     </td>
                 </tr>
             </table>
@@ -121,7 +120,7 @@
                             <tr><td>Subtotal</td><td align="right" style="white-space:nowrap;">{{ $money($snapshot['subtotal_sen']) }}</td></tr>
                             <tr><td>Shipping</td><td align="right" style="white-space:nowrap;">{{ $money($snapshot['shipping_fee_sen']) }}</td></tr>
                             <tr style="background-color:#edf2ef; color:#243c35; font-weight:bold;">
-                                <td style="border-top:2px solid #243c35;">Total paid<br><span style="font-size:10px;">{{ $snapshot['currency'] }}</span></td>
+                                <td style="border-top:2px solid #243c35;">Total paid</td>
                                 <td align="right" style="border-top:2px solid #243c35; font-size:18px; white-space:nowrap;">{{ $money($snapshot['total_sen']) }}</td>
                             </tr>
                         </table>
