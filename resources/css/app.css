@@ -199,6 +199,27 @@
     --sidebar-ring: #83b9f5;
 }
 
+.storefront-soft {
+    --soft-panel: color-mix(in srgb, var(--card) 48%, transparent);
+    --soft-tint: color-mix(in srgb, var(--primary) 4%, transparent);
+    --soft-border: color-mix(in srgb, var(--border) 55%, transparent);
+    background:
+        radial-gradient(
+            ellipse at 8% 0%,
+            color-mix(in srgb, var(--primary) 5%, transparent),
+            transparent 55%
+        ),
+        var(--background);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .storefront-soft {
+        --soft-panel: var(--card);
+        --soft-tint: var(--secondary);
+        --soft-border: var(--border);
+    }
+}
+
 .storefront-header {
     border-top: 3px solid var(--brand-orange);
 }

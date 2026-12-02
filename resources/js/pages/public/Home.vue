@@ -23,7 +23,7 @@ const heroProduct = computed(() =>
     <Head title="Home"
         ><meta head-key="description" name="description" :content="copy.intro"
     /></Head>
-    <div class="home-refresh">
+    <div class="home-refresh storefront-soft">
         <div v-if="banners.length" class="brand-backdrop">
             <HomeBanner :banners="banners" />
         </div>
@@ -177,15 +177,14 @@ const heroProduct = computed(() =>
 
 <style scoped>
 .home-refresh {
-    background: color-mix(in srgb, var(--background) 75%, #dbeaf6);
     padding-bottom: 24px;
 }
 .brand-hero {
     margin: 24px auto 0;
     max-width: 1280px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--soft-border);
     border-radius: 24px;
-    background: color-mix(in srgb, var(--background) 58%, #c9def4);
+    background: var(--soft-tint);
 }
 .brand-hero::before {
     display: none;
@@ -198,9 +197,9 @@ const heroProduct = computed(() =>
     width: 100%;
     overflow: hidden;
     border-radius: 16px;
-    background: var(--card);
+    background: var(--soft-panel);
     transform: rotate(3deg);
-    box-shadow: 0 18px 48px rgb(7 61 121 / 12%);
+    box-shadow: 0 12px 36px rgb(7 61 121 / 5%);
     transition: transform 240ms ease;
 }
 .hero-product:hover {
@@ -220,17 +219,17 @@ const heroProduct = computed(() =>
 }
 .home-refresh :deep(article) {
     padding: 12px 12px 20px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--soft-border);
     border-radius: 16px;
-    background: var(--card);
+    background: var(--soft-panel);
 }
 .home-refresh nav a {
-    background: var(--card);
+    background: var(--soft-panel);
     border-radius: 999px;
 }
 .home-refresh > section:last-child {
     border-radius: 20px;
-    background: color-mix(in srgb, var(--background) 65%, #c9def4);
+    background: var(--soft-tint);
 }
 @media (max-width: 767px) {
     .brand-hero {

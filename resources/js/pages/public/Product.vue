@@ -23,7 +23,7 @@ watch(variant, (value) => {
             name="description"
             :content="product.meta_description || product.short_description"
     /></Head>
-    <div class="product-refresh">
+    <div class="product-refresh storefront-soft">
         <div class="mx-auto max-w-7xl px-6 py-10">
             <Link
                 href="/products"
@@ -171,27 +171,26 @@ watch(variant, (value) => {
 
 <style scoped>
 .product-refresh {
-    background: color-mix(in srgb, var(--background) 75%, #dbeaf6);
     min-height: 80dvh;
     padding-bottom: 24px;
 }
 .product-stage {
     padding: 24px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--soft-border);
     border-radius: 24px;
-    background: var(--card);
-    box-shadow: 0 12px 48px rgb(7 61 121 / 5%);
+    background: var(--soft-panel);
+    box-shadow: 0 12px 48px rgb(7 61 121 / 2%);
 }
 .product-gallery {
     padding: 16px;
     border-radius: 16px;
-    background: color-mix(in srgb, var(--background) 60%, #c9def4);
+    background: var(--soft-tint);
 }
 .product-gallery > img {
     border-radius: 12px;
 }
 .product-gallery button {
-    background: var(--card);
+    background: var(--soft-panel);
 }
 .product-gallery .selected-image {
     border-color: var(--primary);
@@ -232,16 +231,16 @@ watch(variant, (value) => {
     max-width: none;
     padding: 32px;
     border-radius: 20px;
-    background: color-mix(in srgb, var(--background) 65%, #c9def4);
+    background: var(--soft-tint);
 }
 .product-description :deep(.rich-content) {
     max-width: 70ch;
 }
 .product-refresh :deep(article) {
     padding: 12px 12px 20px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--soft-border);
     border-radius: 16px;
-    background: var(--card);
+    background: var(--soft-panel);
 }
 @media (max-width: 767px) {
     .product-refresh > div {
