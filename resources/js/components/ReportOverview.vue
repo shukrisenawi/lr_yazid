@@ -32,7 +32,7 @@ defineProps<{ report: AdminReport }>();
             <div
                 v-for="(value, key) in report.summary"
                 :key="key"
-                class="rounded-md border p-5"
+                class="rounded-md border bg-card p-5"
             >
                 <dt class="text-sm text-muted-foreground">
                     {{ report.labels[key] }}

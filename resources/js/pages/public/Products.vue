@@ -111,7 +111,7 @@ const form = useForm({
         </div>
         <div
             v-else
-            class="rounded-lg border border-dashed px-6 py-16 text-center"
+            class="rounded-lg border border-dashed bg-card px-6 py-16 text-center"
         >
             <h2 class="text-xl font-medium">No products found</h2>
             <p class="mt-3 text-muted-foreground">

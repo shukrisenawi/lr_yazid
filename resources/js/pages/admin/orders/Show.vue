@@ -266,7 +266,7 @@ function cancelOrder() {
                 <li
                     v-for="event in order.fulfillment_history"
                     :key="event.id"
-                    class="rounded-md border p-4 text-sm"
+                    class="rounded-md border bg-card p-4 text-sm"
                 >
                     {{ event.previous_status }} → {{ event.new_status }} ·
                     {{ dateTime(event.created_at) }} · #{{ event.admin_id }}

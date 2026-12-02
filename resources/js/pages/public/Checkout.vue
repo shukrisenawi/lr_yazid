@@ -55,7 +55,7 @@ const form = useForm({
                         <label
                             v-for="address in addresses"
                             :key="address.id"
-                            class="flex cursor-pointer items-start gap-3 rounded-lg border p-4"
+                            class="flex cursor-pointer items-start gap-3 rounded-lg border bg-card p-4"
                             ><input
                                 v-model="form.address_id"
                                 type="radio"

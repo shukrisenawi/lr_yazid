@@ -277,8 +277,8 @@
     background: var(--card);
 }
 
-/* Legacy admin panels have borders but no surface fill. Target content
-   containers explicitly, not buttons, status badges or active tabs.
+/* Legacy admin, account, VIP and storefront panels have borders but no fill.
+   Target content containers explicitly, not buttons, badges or active tabs.
    Keep intentional background utilities (including muted/error states). */
 .admin-content section.border:not([class*='bg-']),
 .admin-content article.border:not([class*='bg-']),
@@ -288,7 +288,15 @@
 .admin-content fieldset.border:not([class*='bg-']),
 .admin-content div.overflow-x-auto.border:not([class*='bg-']),
 .admin-content div.overflow-hidden.border:not([class*='bg-']),
-.admin-content dl > div.border:not([class*='bg-']) {
+.admin-content dl > div.border:not([class*='bg-']),
+:is(.velzon-shell, .storefront) main
+    :is(section, article, aside, form, figure, fieldset, dl).border:not([class*='bg-']),
+:is(.velzon-shell, .storefront) main
+    div:is(.overflow-x-auto, .overflow-hidden).border:not([class*='bg-']),
+:is(.velzon-shell, .storefront) main
+    dl > div.border:not([class*='bg-']),
+:is(.velzon-shell, .storefront) main
+    p.border[class*='rounded-']:not([class*='bg-']) {
     background-color: var(--card);
     box-shadow: 0 1px 2px rgb(56 65 74 / 5%);
 }

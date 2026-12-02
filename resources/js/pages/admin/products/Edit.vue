@@ -299,7 +299,7 @@ function remove(id: number) {
                         v-for="(id, index) in form.image_order"
                         :key="id"
                         draggable="true"
-                        class="rounded-lg border p-2"
+                        class="rounded-lg border bg-card p-2"
                         @dragstart="dragged = id"
                         @dragover.prevent
                         @drop.prevent="drop(id)"

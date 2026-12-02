@@ -45,4 +45,27 @@ describe('admin panel surfaces', () => {
     it('does not change storefront surfaces', () => {
         expect(matches('<section class="rounded-xl border"></section>', false)).toBe(0);
     });
+
+    it('fills account, VIP and storefront content panels inside main', () => {
+        for (const shell of ['velzon-shell', 'storefront']) {
+            const root = document.createElement('div');
+            root.className = shell;
+            root.innerHTML = `<main>
+                <section class="rounded-xl border p-6"></section>
+                <article class="rounded-xl border p-6"></article>
+                <aside class="rounded-xl border p-6"></aside>
+                <form class="rounded-xl border p-6"></form>
+                <dl class="rounded-xl border p-6"></dl>
+                <div class="overflow-x-auto rounded-xl border"></div>
+                <p class="rounded-xl border p-6">Empty</p>
+                <section class="border bg-secondary"></section>
+                <button class="rounded-xl border">Next</button>
+                <input class="rounded-xl border" />
+                <a class="rounded-xl border">Page</a>
+            </main>`;
+            document.body.append(root);
+            expect(root.querySelectorAll(selector).length, shell).toBe(7);
+            root.remove();
+        }
+    });
 });

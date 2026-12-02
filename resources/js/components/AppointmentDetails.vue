@@ -53,7 +53,7 @@ defineProps<{ appointment: Appointment }>();
             <li
                 v-for="event in appointment.histories"
                 :key="event.id"
-                class="rounded-md border p-4 text-sm"
+                class="rounded-md border bg-card p-4 text-sm"
             >
                 <p class="font-medium">
                     {{ event.event.replaceAll('_', ' ') }}

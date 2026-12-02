@@ -114,7 +114,7 @@ function save() {
             <li
                 v-for="change in history.data"
                 :key="change.id"
-                class="rounded-md border p-4 text-sm [overflow-wrap:anywhere]"
+                class="rounded-md border bg-card p-4 text-sm [overflow-wrap:anywhere]"
             >
                 <p>
                     {{ dateTime(change.created_at) }} · {{ copy.actor }} #{{

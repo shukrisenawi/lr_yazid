@@ -74,7 +74,7 @@ function submit() {
             <li
                 v-for="refund in refunds"
                 :key="refund.id"
-                class="rounded-md border p-4 text-sm [overflow-wrap:anywhere]"
+                class="rounded-md border bg-card p-4 text-sm [overflow-wrap:anywhere]"
             >
                 <p class="font-medium">
                     {{ refund.reference }} · {{ money(refund.amount_sen) }}

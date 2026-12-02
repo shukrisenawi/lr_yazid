@@ -64,7 +64,7 @@ defineProps<{
                 <li
                     v-for="appointment in upcomingAppointments"
                     :key="appointment.id"
-                    class="rounded-md border p-4 text-sm"
+                    class="rounded-md border bg-card p-4 text-sm"
                 >
                     <Link
                         :href="`/appointments/${appointment.id}`"
@@ -120,7 +120,7 @@ defineProps<{
                 <li
                     v-for="registration in registeredPrograms"
                     :key="registration.id"
-                    class="rounded-md border p-4 text-sm"
+                    class="rounded-md border bg-card p-4 text-sm"
                 >
                     {{ registration.program.title }} ·
                     {{ dateTime(registration.program.starts_at) }}

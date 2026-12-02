@@ -693,7 +693,7 @@ function generate(preview: boolean) {
                 <li
                     v-for="date in blockedDates"
                     :key="date.id"
-                    class="flex flex-wrap items-center justify-between gap-4 rounded-md border p-4 text-sm"
+                    class="flex flex-wrap items-center justify-between gap-4 rounded-md border bg-card p-4 text-sm"
                 >
                     <span>{{ date.date }} · {{ date.reason }}</span
                     ><button
