@@ -148,6 +148,6 @@ const copy = computed(() => page.props.copy as Record<string, string>);
             </nav>
         </footer>
         <FloatingCart />
-        <Toaster />
+        <Toaster :offset="{ right: 96 }" :mobile-offset="{ right: 88 }" />
     </div>
 </template>
