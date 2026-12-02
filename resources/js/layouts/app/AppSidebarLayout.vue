@@ -3,6 +3,7 @@ import AppContent from '@/components/AppContent.vue';
 import AppShell from '@/components/AppShell.vue';
 import AppSidebar from '@/components/AppSidebar.vue';
 import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
+import FloatingCart from '@/components/FloatingCart.vue';
 import { Toaster } from '@/components/ui/sonner';
 import type { BreadcrumbItem } from '@/types';
 
@@ -26,6 +27,7 @@ withDefaults(defineProps<Props>(), {
                 <span>Your account. Everything in one place.</span>
             </footer>
         </AppContent>
+        <FloatingCart />
         <Toaster />
     </AppShell>
 </template>

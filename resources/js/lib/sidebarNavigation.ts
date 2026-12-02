@@ -24,7 +24,6 @@ import {
     Settings2,
     ShieldCheck,
     ShoppingBag,
-    ShoppingCart,
     Stethoscope,
     Store,
     Tags,
@@ -73,7 +72,6 @@ export function accountNavigation(isVip: boolean): NavItem[] {
               ]
             : []),
         { title: 'Notifications', href: '/notifications', icon: Bell },
-        { title: 'Shopping cart', href: '/cart', icon: ShoppingCart },
         { title: 'My addresses', href: '/addresses', icon: MapPin },
     ];
 }

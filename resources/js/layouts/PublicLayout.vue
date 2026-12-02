@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { ArrowUpRight, Menu, ShoppingCart, X } from '@lucide/vue';
+import { ArrowUpRight, Menu, X } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { Toaster } from '@/components/ui/sonner';
 import { contentCopy } from '@/lib/contentCopy';
 import { websiteCopy } from '@/lib/websiteCopy';
 import WebsiteHead from '@/components/WebsiteHead.vue';
 import BrandLogo from '@/components/BrandLogo.vue';
-import CartBadge from '@/components/CartBadge.vue';
+import FloatingCart from '@/components/FloatingCart.vue';
 const page = usePage();
 const isAdmin = computed(() => page.props.auth.user?.role === 'admin');
 const menuOpen = ref(false);
@@ -56,12 +56,6 @@ const copy = computed(() => page.props.copy as Record<string, string>);
                         href="/vip-membership"
                         class="hover:underline"
                         >VIP Membership</Link
-                    >
-                    <Link
-                        v-if="!isAdmin"
-                        href="/cart"
-                        class="whitespace-nowrap hover:underline"
-                        >Cart ({{ page.props.cartCount ?? 0 }})</Link
                     >
                     <template v-if="page.props.auth.user">
                         <Link
@@ -153,20 +147,7 @@ const copy = computed(() => page.props.copy as Record<string, string>);
                 >
             </nav>
         </footer>
-        <Link
-            v-if="!isAdmin && page.props.cartCount > 0"
-            href="/cart"
-            class="fixed right-4 bottom-6 z-40 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-1 ring-border transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:right-6"
-            :aria-label="`View cart (${page.props.cartCount} items) and checkout`"
-            title="View cart and checkout"
-        >
-            <ShoppingCart :size="24" aria-hidden="true" />
-            <span
-                class="absolute -top-1 -right-1 rounded-full ring-2 ring-background"
-            >
-                <CartBadge />
-            </span>
-        </Link>
+        <FloatingCart />
         <Toaster />
     </div>
 </template>
