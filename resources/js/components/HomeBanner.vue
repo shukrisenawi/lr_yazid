@@ -46,7 +46,11 @@ watch(
     <section
         v-if="current"
         class="banner-slider banner-colour-field relative isolate w-full overflow-hidden"
-        :data-background="current.background_theme || 'sunshine'"
+        :data-background="current.background_theme || 'blue-white'"
+        :style="{
+            '--gradient-start': current.gradient_start || '#bfdbfe',
+            '--gradient-end': current.gradient_end || '#ffffff',
+        }"
         aria-roledescription="carousel"
         :aria-label="copy.banners"
         @mouseenter="hovered = true"

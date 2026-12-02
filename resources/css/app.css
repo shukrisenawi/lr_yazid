@@ -247,6 +247,20 @@
     --banner-second: #70ded5;
     --banner-third: #b9e8ff;
 }
+.banner-colour-field[data-background='blue-white'] {
+    background: linear-gradient(115deg, #d5e8ff, #f8fbff 65%, #ffffff);
+}
+.banner-colour-field[data-background='custom'] {
+    background: linear-gradient(
+        115deg,
+        color-mix(
+            in srgb,
+            var(--gradient-start, #bfdbfe) 65%,
+            var(--background)
+        ),
+        color-mix(in srgb, var(--gradient-end, #ffffff) 65%, var(--background))
+    );
+}
 .banner-colour-field[data-background='mint'] {
     --banner-first: #8cdbaf;
     --banner-second: #e0e889;
@@ -270,6 +284,20 @@
             transparent 65%
         ),
         var(--background);
+}
+.dark .banner-colour-field[data-background='blue-white'] {
+    background: linear-gradient(115deg, #153653, var(--background) 85%);
+}
+.dark .banner-colour-field[data-background='custom'] {
+    background: linear-gradient(
+        115deg,
+        color-mix(
+            in srgb,
+            var(--gradient-start, #bfdbfe) 15%,
+            var(--background)
+        ),
+        color-mix(in srgb, var(--gradient-end, #ffffff) 10%, var(--background))
+    );
 }
 
 .storefront-header {

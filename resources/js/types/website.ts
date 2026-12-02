@@ -9,7 +9,15 @@ export type Website = {
     social_links: { label: string; url: string }[];
 };
 export type Banner = {
-    background_theme?: 'sunshine' | 'sky' | 'mint' | 'rose';
+    background_theme?:
+        | 'blue-white'
+        | 'custom'
+        | 'sunshine'
+        | 'sky'
+        | 'mint'
+        | 'rose';
+    gradient_start?: string | null;
+    gradient_end?: string | null;
     id: number;
     title: string;
     subtitle: string | null;
@@ -31,4 +39,6 @@ export type PublicBanner = Pick<
     | 'link_label'
     | 'link_path'
     | 'background_theme'
+    | 'gradient_start'
+    | 'gradient_end'
 > & { image_url: string };

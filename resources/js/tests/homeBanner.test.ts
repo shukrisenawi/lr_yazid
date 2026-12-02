@@ -50,10 +50,31 @@ function mount(items: PublicBanner[]) {
     return root;
 }
 describe('homepage banners', () => {
-    it('uses a cheerful default and switches to each slide background theme', async () => {
-        const root = mount([banners[0], { ...banners[1], background_theme: 'mint' }]);
+    it('passes saved custom gradient colours to the slider background', () => {
+        const root = mount([
+            {
+                ...banners[0],
+                background_theme: 'custom',
+                gradient_start: '#aabbff',
+                gradient_end: '#ffffff',
+            },
+        ]);
         const section = root.querySelector('section')!;
-        expect(section.dataset.background).toBe('sunshine');
+        expect(section.dataset.background).toBe('custom');
+        expect(section.style.getPropertyValue('--gradient-start')).toBe(
+            '#aabbff',
+        );
+        expect(section.style.getPropertyValue('--gradient-end')).toBe(
+            '#ffffff',
+        );
+    });
+    it('uses a cheerful default and switches to each slide background theme', async () => {
+        const root = mount([
+            banners[0],
+            { ...banners[1], background_theme: 'mint' },
+        ]);
+        const section = root.querySelector('section')!;
+        expect(section.dataset.background).toBe('blue-white');
         expect(section.classList.contains('w-full')).toBe(true);
         expect(section.classList.contains('max-w-7xl')).toBe(false);
         root.querySelectorAll('button')[1].click();

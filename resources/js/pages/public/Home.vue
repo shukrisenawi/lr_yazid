@@ -30,7 +30,7 @@ const heroProduct = computed(() =>
         <section
             v-else
             class="brand-hero banner-colour-field relative isolate overflow-hidden"
-            data-background="sunshine"
+            data-background="blue-white"
         >
             <div
                 class="relative mx-auto grid max-w-7xl items-center gap-10 px-6 py-12 md:grid-cols-[1.1fr_0.9fr] md:py-16"

@@ -11,7 +11,9 @@ const form = useForm({
     _method: props.banner ? 'put' : 'post',
     title: props.banner?.title ?? '',
     subtitle: props.banner?.subtitle ?? '',
-    background_theme: props.banner?.background_theme ?? 'sunshine',
+    background_theme: props.banner?.background_theme ?? 'blue-white',
+    gradient_start: props.banner?.gradient_start ?? '#bfdbfe',
+    gradient_end: props.banner?.gradient_end ?? '#ffffff',
     image: null as File | null,
     image_alt: props.banner?.image_alt ?? '',
     link_label: props.banner?.link_label ?? '',
@@ -87,6 +89,10 @@ function save() {
                         v-model="form.background_theme"
                         class="rounded-md border bg-background p-2.5"
                     >
+                        <option value="blue-white">
+                            Blue &amp; white · default
+                        </option>
+                        <option value="custom">Custom gradient colours</option>
                         <option value="sunshine">
                             Sunshine · yellow &amp; peach
                         </option>
@@ -96,8 +102,51 @@ function save() {
                     </select>
                 </label>
                 <div
+                    v-if="form.background_theme === 'custom'"
+                    class="grid gap-4 sm:grid-cols-2"
+                >
+                    <label class="grid gap-2 text-sm">
+                        <span
+                            >Gradient start
+                            <span class="text-red-600" aria-hidden="true"
+                                >*</span
+                            ></span
+                        >
+                        <input
+                            v-model="form.gradient_start"
+                            type="color"
+                            required
+                            class="h-12 w-full cursor-pointer rounded-md border bg-background p-1"
+                        />
+                        <span class="text-xs text-muted-foreground">{{
+                            form.gradient_start
+                        }}</span>
+                    </label>
+                    <label class="grid gap-2 text-sm">
+                        <span
+                            >Gradient end
+                            <span class="text-red-600" aria-hidden="true"
+                                >*</span
+                            ></span
+                        >
+                        <input
+                            v-model="form.gradient_end"
+                            type="color"
+                            required
+                            class="h-12 w-full cursor-pointer rounded-md border bg-background p-1"
+                        />
+                        <span class="text-xs text-muted-foreground">{{
+                            form.gradient_end
+                        }}</span>
+                    </label>
+                </div>
+                <div
                     class="banner-colour-field rounded-lg border px-6 py-8"
                     :data-background="form.background_theme"
+                    :style="{
+                        '--gradient-start': form.gradient_start,
+                        '--gradient-end': form.gradient_end,
+                    }"
                 >
                     <p class="font-semibold">
                         {{ form.title || 'Your slide title' }}

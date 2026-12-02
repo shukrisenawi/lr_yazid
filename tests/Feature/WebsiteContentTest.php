@@ -68,9 +68,26 @@ class WebsiteContentTest extends TestCase
     public function test_banner_background_defaults_and_rejects_unknown_themes(): void
     {
         $banner = $this->createBanner();
-        $this->assertSame('sunshine', $banner->background_theme);
+        $this->assertSame('blue-white', $banner->background_theme);
         $this->post('/admin/banners', $this->banner(['background_theme' => 'url(evil)']))
             ->assertSessionHasErrors('background_theme');
+    }
+
+    public function test_custom_gradient_colours_are_validated_saved_and_exposed(): void
+    {
+        $banner = $this->createBanner(['background_theme' => 'custom',
+            'gradient_start' => '#aabbff', 'gradient_end' => '#ffffff',
+            'status' => 'published', 'image' => UploadedFile::fake()->image('gradient.jpg', 1000, 800)]);
+        $this->assertSame('#aabbff', $banner->gradient_start);
+        $this->get('/')->assertInertia(fn (Assert $view) => $view
+            ->where('banners.0.background_theme', 'custom')
+            ->where('banners.0.gradient_start', '#aabbff')
+            ->where('banners.0.gradient_end', '#ffffff'));
+        $this->post('/admin/banners', $this->banner(['background_theme' => 'custom',
+            'gradient_start' => 'url(evil)', 'gradient_end' => '#123']))
+            ->assertSessionHasErrors(['gradient_start', 'gradient_end']);
+        $this->post('/admin/banners', $this->banner(['background_theme' => 'custom']))
+            ->assertSessionHasErrors(['gradient_start', 'gradient_end']);
     }
 
     public function test_general_settings_have_safe_defaults_before_any_admin_visit(): void
