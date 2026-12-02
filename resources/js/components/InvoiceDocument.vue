@@ -3,14 +3,20 @@ import { documentCopy as copy } from '@/lib/documentCopy';
 import { money } from '@/types/catalog';
 import { dateTime } from '@/types/commerce';
 import type { Invoice } from '@/types/invoice';
-defineProps<{ invoice: Invoice }>();
+defineProps<{ invoice: Invoice; summary?: boolean }>();
 </script>
 
 <template>
     <article class="invoice-document" aria-label="Invoice document">
         <header class="document-header">
             <div>
-                <p class="document-label">Issued by / Dikeluarkan oleh</p>
+                <p class="document-label">
+                    {{
+                        summary
+                            ? 'Order document / Dokumen pesanan'
+                            : 'Issued by / Dikeluarkan oleh'
+                    }}
+                </p>
                 <h2 class="seller-name">
                     {{ invoice.snapshot.seller.seller_name }}
                 </h2>
@@ -23,9 +29,12 @@ defineProps<{ invoice: Invoice }>();
                 </p>
             </div>
             <div class="document-number">
-                <h1>INVOICE</h1>
+                <h1>{{ summary ? 'ORDER' : 'INVOICE' }}</h1>
                 <p class="invoice-reference">{{ invoice.reference }}</p>
-                <p>{{ copy.issued }}: {{ dateTime(invoice.issued_at) }}</p>
+                <p>
+                    {{ summary ? 'Order date' : copy.issued }}:
+                    {{ dateTime(invoice.issued_at) }}
+                </p>
             </div>
         </header>
 
@@ -68,11 +77,11 @@ defineProps<{ invoice: Invoice }>();
                     <dd>{{ invoice.snapshot.order_reference }}</dd>
                 </div>
                 <div>
-                    <dt>{{ copy.payment }}</dt>
+                    <dt>{{ summary ? 'Payment status' : copy.payment }}</dt>
                     <dd>{{ invoice.snapshot.payment_reference }}</dd>
                 </div>
                 <div>
-                    <dt>{{ copy.paid }}</dt>
+                    <dt>{{ summary ? 'Order date' : copy.paid }}</dt>
                     <dd>{{ dateTime(invoice.snapshot.paid_at) }}</dd>
                 </div>
                 <div>
@@ -135,7 +144,13 @@ defineProps<{ invoice: Invoice }>();
                 <p v-if="invoice.snapshot.seller.footer_note" class="address">
                     {{ invoice.snapshot.seller.footer_note }}
                 </p>
-                <p>Please retain this invoice for your records.</p>
+                <p>
+                    {{
+                        summary
+                            ? 'Please retain this order summary for your records.'
+                            : 'Please retain this invoice for your records.'
+                    }}
+                </p>
             </div>
             <dl class="document-totals">
                 <div>
@@ -148,7 +163,8 @@ defineProps<{ invoice: Invoice }>();
                 </div>
                 <div class="grand-total">
                     <dt>
-                        Total paid <span>{{ invoice.snapshot.currency }}</span>
+                        {{ summary ? 'Order total' : 'Total paid' }}
+                        <span>{{ invoice.snapshot.currency }}</span>
                     </dt>
                     <dd>{{ money(invoice.snapshot.total_sen) }}</dd>
                 </div>
@@ -156,7 +172,13 @@ defineProps<{ invoice: Invoice }>();
         </div>
         <footer class="document-footer">
             <p>Thank you for your order. / Terima kasih atas pesanan anda.</p>
-            <p>{{ copy.disclaimer }}</p>
+            <p>
+                {{
+                    summary
+                        ? 'Order summary only. Not an invoice or proof of payment. / Bukan invois atau bukti pembayaran.'
+                        : copy.disclaimer
+                }}
+            </p>
         </footer>
     </article>
 </template>

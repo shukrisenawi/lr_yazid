@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import OrderSummary from '@/components/OrderSummary.vue';
 import InvoiceDocument from '@/components/InvoiceDocument.vue';
+import OrderDocument from '@/components/OrderDocument.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import { manualRefundCopy as refundCopy } from '@/lib/manualRefundCopy';
 import { money } from '@/types/catalog';
@@ -120,7 +120,7 @@ function cancel(id: number) {
         >
             {{ Object.values(form.errors).join(' ') }}
         </p>
-        <template v-if="order.invoice">
+        <div>
             <div class="mt-6 flex justify-end print:hidden">
                 <button
                     class="rounded-md bg-emerald-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-800"
@@ -129,7 +129,12 @@ function cancel(id: number) {
                     Print / Save PDF
                 </button>
             </div>
-            <InvoiceDocument :invoice="order.invoice" class="mt-4" />
+            <InvoiceDocument
+                v-if="order.invoice"
+                :invoice="order.invoice"
+                class="mt-4"
+            />
+            <OrderDocument v-else :order="order" class="mt-4" />
             <div class="mt-4 space-y-3 text-sm print:hidden">
                 <p v-if="order.fulfillment_status">
                     Fulfillment status: {{ order.fulfillment_status }}
@@ -141,71 +146,6 @@ function cancel(id: number) {
             <p v-if="order.tracking_number" class="mt-4 text-sm print:hidden">
                 {{ order.courier_name }} · {{ order.tracking_number }}
             </p>
-        </template>
-        <div v-else class="mt-8 grid gap-8 lg:grid-cols-[1.5fr_1fr]">
-            <section>
-                <h2 class="text-xl font-semibold">Order items</h2>
-                <article
-                    v-for="item in order.items"
-                    :key="item.id"
-                    class="flex justify-between gap-4 border-b py-5 text-sm"
-                >
-                    <div>
-                        <h3 class="font-medium">{{ item.product_name }}</h3>
-                        <p
-                            v-if="item.variant_name"
-                            class="mt-1 text-muted-foreground"
-                        >
-                            {{ item.variant_name }}
-                        </p>
-                        <p class="mt-2 text-muted-foreground">
-                            {{ item.sku }} · {{ item.quantity }} ×
-                            {{ money(item.unit_price_sen) }}
-                        </p>
-                    </div>
-                    <p class="shrink-0 font-medium">
-                        {{ money(item.line_total_sen) }}
-                    </p>
-                </article>
-                <div v-if="order.shipping_address" class="mt-8">
-                    <p v-if="order.tracking_number" class="mb-5 text-sm">
-                        {{ order.courier_name }} · {{ order.tracking_number }}
-                    </p>
-                    <h2 class="text-xl font-semibold">Ship to</h2>
-                    <p class="mt-4 text-sm leading-relaxed">
-                        {{ order.shipping_address.full_name }}<br />{{
-                            order.shipping_address.line1
-                        }}<br v-if="order.shipping_address.line2" />{{
-                            order.shipping_address.line2
-                        }}<br />{{ order.shipping_address.postcode }}
-                        {{ order.shipping_address.city }},
-                        {{ order.shipping_address.state }}<br />{{
-                            order.shipping_address.phone
-                        }}
-                    </p>
-                </div>
-                <p v-if="order.notes" class="mt-6 text-sm">
-                    <strong>Order notes:</strong> {{ order.notes }}
-                </p>
-            </section>
-            <aside class="h-fit rounded-xl border p-6">
-                <h2 class="mb-6 text-xl font-semibold">Order summary</h2>
-                <OrderSummary
-                    :subtotal="order.subtotal_sen"
-                    :shipping="order.shipping_fee_sen"
-                    :total="order.total_sen"
-                />
-                <div
-                    v-if="order.fulfillment_status"
-                    class="mt-6 border-t pt-4 text-sm"
-                >
-                    <p class="mb-2 text-muted-foreground">Fulfillment status</p>
-                    <StatusBadge
-                        v-if="order.fulfillment_status"
-                        :status="order.fulfillment_status"
-                    />
-                </div>
-            </aside>
         </div>
         <section
             v-if="order.manual_refunds?.length"
