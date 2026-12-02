@@ -30,9 +30,10 @@ function mount(compact = false) {
 describe('system branding', () => {
     it('uses the supplied full logo by default', () => {
         const image = mount();
-        expect(image.getAttribute('src')).toBe('/images/brand/logo-full.png');
+        expect(image.getAttribute('src')).toBe('/images/brand/go-csiti.webp');
         expect(image.alt).toBe('csiti.my');
-        expect(image.getAttribute('width')).toBe('1626');
+        expect(image.getAttribute('width')).toBe('180');
+        expect(image.getAttribute('height')).toBe('180');
     });
 
     it('preserves administrator logo overrides', () => {
@@ -40,9 +41,9 @@ describe('system branding', () => {
         expect(mount().getAttribute('src')).toBe(state.logoUrl);
     });
 
-    it('uses the small logo in collapsed navigation', () => {
+    it('keeps the supplied square logo in collapsed navigation', () => {
         expect(mount(true).getAttribute('src')).toBe(
-            '/images/brand/logo-mark.png',
+            '/images/brand/go-csiti.webp',
         );
     });
 });

@@ -64,14 +64,14 @@ function mount() {
     return root;
 }
 describe('homepage design gallery', () => {
-    it('shows ten visual choices and English instructions', () => {
+    it('shows twelve visual choices and English instructions', () => {
         const root = mount();
         expect(
             root.querySelectorAll('input[name="home_template"]'),
-        ).toHaveLength(10);
+        ).toHaveLength(12);
         expect(
             root.querySelectorAll('img[src^="/images/home-templates/"]'),
-        ).toHaveLength(10);
+        ).toHaveLength(12);
         expect(root.textContent).toContain('Homepage design');
         expect(root.textContent).toContain('Currently live');
         expect(root.textContent).not.toMatch(

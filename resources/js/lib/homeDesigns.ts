@@ -78,6 +78,20 @@ export const homeDesigns: Record<
         featured: 'Popular picks',
         latest: 'Recently added',
     },
+    go_signature: {
+        headline: 'Find your\nkind of good.',
+        intro: 'Colour your everyday with thoughtful finds, useful favourites and a little more possibility.',
+        label: 'The GO CSITI signature',
+        featured: 'The signature selection',
+        latest: 'Fresh from GO CSITI',
+    },
+    go_runway: {
+        headline: 'Good things.\nGo further.',
+        intro: 'Your next favourite deserves the spotlight. Discover the GO CSITI collection in a whole new light.',
+        label: 'The GO CSITI runway',
+        featured: 'Ready for your everyday',
+        latest: 'Next on the runway',
+    },
 };
 
 /** The server only shares a preview for verified administrators. Its session

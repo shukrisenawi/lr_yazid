@@ -13,7 +13,7 @@ const page = usePage();
             head-key="website-icon"
             rel="icon"
             :href="
-                page.props.website?.favicon_url || '/images/brand/favicon.png'
+                page.props.website?.favicon_url || '/images/brand/go-csiti.webp'
             "
         />
     </Head>

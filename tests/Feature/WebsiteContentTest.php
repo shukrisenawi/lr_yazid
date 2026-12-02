@@ -109,18 +109,20 @@ class WebsiteContentTest extends TestCase
         $this->assertDatabaseCount('website_settings', 1);
     }
 
-    public function test_all_ten_home_templates_can_be_saved_and_published(): void
+    public function test_all_twelve_home_templates_can_be_saved_and_published(): void
     {
         $templates = config('home_templates');
-        $this->assertCount(10, $templates);
+        $this->assertCount(12, $templates);
         $this->assertSame('en', config('app.locale'));
         $this->assertSame('en', config('app.fallback_locale'));
         $this->assertSame('Everyday Blue', $templates['classic']['name']);
         $this->assertSame('Rose Atelier', $templates['boutique']['name']);
+        $this->assertSame('GO Signature', $templates['go_signature']['name']);
+        $this->assertSame('GO Runway', $templates['go_runway']['name']);
         $this->get('/')->assertInertia(fn (Assert $view) => $view
             ->where('website.home_template', 'classic')->where('previewTemplate', null));
         $this->actingAs($this->admin)->get('/admin/website-settings')
-            ->assertInertia(fn (Assert $view) => $view->has('homeTemplates', 10));
+            ->assertInertia(fn (Assert $view) => $view->has('homeTemplates', 12));
         foreach (array_keys($templates) as $template) {
             $version = WebsiteSetting::current()->version;
             $this->put('/admin/website-settings', $this->settings([

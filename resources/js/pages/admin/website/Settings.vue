@@ -66,9 +66,10 @@ function save() {
                     Homepage design
                 </legend>
                 <p class="mb-5 text-sm text-muted-foreground">
-                    Ten different visual directions, not just colour variations.
-                    Preview a design with your own products and banners before
-                    publishing. Your live website only changes when you save.
+                    {{ Object.keys(homeTemplates).length }} different visual
+                    directions, not just colour variations. Preview a design
+                    with your own products and banners before publishing. Your
+                    live website only changes when you save.
                 </p>
                 <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     <div

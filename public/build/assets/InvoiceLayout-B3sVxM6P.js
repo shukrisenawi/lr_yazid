@@ -1,0 +1,1 @@
+import{$ as e,X as t,ct as n,en as r,ot as i,qt as a,z as o}from"./dist-jVGu4_vM.js";import{o as s}from"./app-DBydwzth.js";var c={class:`min-h-screen bg-neutral-100 text-neutral-950 print:bg-white`},l=n({__name:`InvoiceLayout`,setup(n){return(n,l)=>(a(),e(o,null,[i(s),t(`main`,c,[r(n.$slots,`default`)])],64))}});export{l as default};

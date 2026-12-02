@@ -11,6 +11,7 @@ import FloatingCart from '@/components/FloatingCart.vue';
 import { homeDesigns, resolveStorefrontTemplate } from '@/lib/homeDesigns';
 import '../../css/home-designs.css';
 import '../../css/storefront-commerce.css';
+import '../../css/go-designs.css';
 const page = usePage();
 const isAdmin = computed(() => page.props.auth.user?.role === 'admin');
 const menuOpen = ref(false);
@@ -33,11 +34,11 @@ const homeTemplate = computed(() =>
     >
         <header class="storefront-header border-b border-border bg-card">
             <nav
-                class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-3"
+                class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-1"
                 aria-label="Main navigation"
             >
                 <Link href="/" class="shrink-0 rounded-lg bg-white px-2 py-1"
-                    ><BrandLogo class="h-11 w-32 sm:w-36"
+                    ><BrandLogo class="h-14 w-20"
                 /></Link>
                 <button
                     type="button"
@@ -115,7 +116,7 @@ const homeTemplate = computed(() =>
             class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 border-t px-6 py-8 text-sm text-muted-foreground"
         >
             <Link href="/" class="rounded-lg bg-white p-2"
-                ><BrandLogo class="h-12 w-36"
+                ><BrandLogo class="size-16"
             /></Link>
             <span class="max-w-full [overflow-wrap:anywhere]"
                 >{{ page.props.website.website_name }} &copy;

@@ -37,7 +37,7 @@ const picture = (index: number) => {
               caption: product.name,
           }
         : {
-              src: '/images/brand/logo-mark.png',
+              src: '/images/brand/go-csiti.webp',
               alt: props.siteName,
               caption: '',
           };
@@ -216,6 +216,68 @@ const content = computed(() => ({
                     /></Link>
                 </div>
             </div>
+        </template>
+        <template v-else-if="template === 'go_signature'">
+            <div class="signature-copy">
+                <span class="design-eyebrow">{{ design.label }}</span>
+                <HeroCopy v-bind="content" />
+            </div>
+            <div class="signature-scene">
+                <HeroImage
+                    v-bind="picture(0)"
+                    priority
+                    class="signature-main"
+                />
+                <HeroImage
+                    v-if="photos.length > 1"
+                    v-bind="picture(1)"
+                    class="signature-side"
+                />
+                <div class="signature-brand">
+                    <img
+                        :src="'/images/brand/go-csiti.webp'"
+                        alt="GO CSITI"
+                        width="180"
+                        height="180"
+                    />
+                </div>
+            </div>
+        </template>
+        <template v-else-if="template === 'go_runway'">
+            <div class="runway-copy">
+                <span class="design-eyebrow">{{ design.label }}</span>
+                <HeroCopy v-bind="content" />
+            </div>
+            <div class="runway-stage">
+                <span class="runway-wordmark" aria-hidden="true">GO</span>
+                <HeroImage
+                    v-bind="picture(0)"
+                    priority
+                    class="runway-portrait"
+                />
+            </div>
+            <nav class="runway-rail" aria-label="The GO selection">
+                <h2>The GO selection</h2>
+                <Link
+                    v-for="(product, index) in products.slice(0, 3)"
+                    :key="product.id"
+                    :href="`/products/${product.slug}`"
+                >
+                    <span class="runway-number">{{
+                        String(index + 1).padStart(2, '0')
+                    }}</span>
+                    <span
+                        >{{ product.name
+                        }}<small>{{
+                            money(product.current_price_sen)
+                        }}</small></span
+                    >
+                    <ArrowRight :size="17" aria-hidden="true" />
+                </Link>
+                <Link v-if="!products.length" href="/products"
+                    >Explore the collection <ArrowRight :size="17"
+                /></Link>
+            </nav>
         </template>
         <template v-else-if="template === 'compact'">
             <div class="quick-intro">

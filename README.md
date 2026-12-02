@@ -88,10 +88,15 @@ Sale times use Asia/Kuala_Lumpur. Archiving never deletes product records.
 
 ## Homepage design templates
 
-Open **Admin → Website → Website settings → Homepage design** to choose from ten
+Open **Admin → Website → Website settings → Homepage design** to choose from twelve
 distinct layouts: Everyday Blue, Quiet Studio, The Journal, After Hours,
-Market Square, Rose Atelier, Object Gallery, Greenhouse, The Daily Edit and
-Quick Shop. Each has its own hero composition, palette and product presentation.
+Market Square, Rose Atelier, Object Gallery, Greenhouse, The Daily Edit,
+Quick Shop, GO Signature and GO Runway. Each has its own hero composition, palette and product presentation.
+The two GO designs use the supplied GO CSITI logo's violet, magenta and white:
+GO Signature has a bright framed-photo composition, while GO Runway has a deep
+plum canvas, circular product stage and a shoppable product rail. The supplied
+square logo is included at `public/images/brand/go-csiti.webp` as the default
+brand image; administrator-uploaded logo and favicon overrides are preserved.
 The gallery includes visual previews. Use **Preview this design** to open the real homepage without
 publishing changes, then **Save changes** to activate the selection. Existing
 banners, products and categories are retained. Preview overrides are admin-only;

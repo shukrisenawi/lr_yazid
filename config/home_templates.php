@@ -11,4 +11,6 @@ return [
     'discovery' => ['name' => 'Greenhouse', 'description' => 'Forest green, an asymmetric photo collage and category-led discovery.'],
     'magazine' => ['name' => 'The Daily Edit', 'description' => 'Butter-yellow masthead, ruled columns and a bold magazine cover.'],
     'compact' => ['name' => 'Quick Shop', 'description' => 'Teal utility storefront, a search-first hero and compact product rows.'],
+    'go_signature' => ['name' => 'GO Signature', 'description' => 'Logo-inspired violet and magenta on white, with a sculpted photo frame and a bright signature collection.'],
+    'go_runway' => ['name' => 'GO Runway', 'description' => 'Deep plum, a circular product stage and a shoppable side rail, finished with the GO CSITI colours.'],
 ];

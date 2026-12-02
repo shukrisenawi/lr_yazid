@@ -7,15 +7,10 @@ const page = usePage();
 
 <template>
     <img
-        :src="
-            page.props.website?.logo_url ||
-            (compact
-                ? '/images/brand/logo-mark.png'
-                : '/images/brand/logo-full.png')
-        "
+        :src="page.props.website?.logo_url || '/images/brand/go-csiti.webp'"
         :alt="page.props.website?.website_name || page.props.name"
-        :width="compact ? 1027 : 1626"
-        :height="compact ? 965 : 594"
+        width="180"
+        height="180"
         class="object-contain"
     />
 </template>

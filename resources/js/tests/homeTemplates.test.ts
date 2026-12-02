@@ -90,18 +90,7 @@ describe('home templates', () => {
             'A little more\nyou.',
         );
     });
-    it.each([
-        'classic',
-        'minimal',
-        'editorial',
-        'spotlight',
-        'catalog',
-        'boutique',
-        'showcase',
-        'discovery',
-        'magazine',
-        'compact',
-    ])(
+    it.each(Object.keys(homeDesigns))(
         'renders the admin preview for %s without changing the saved setting',
         (template) => {
             const root = mount(template);
