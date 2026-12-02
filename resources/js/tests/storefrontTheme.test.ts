@@ -108,19 +108,38 @@ describe('storefront theme resolution', () => {
                 ?.getAttribute('data-home-template'),
         ).toBe('boutique');
     });
-    it('keeps Home-only previews separate from published shopping pages', () => {
-        expect(
-            resolveStorefrontTemplate('public/Home', 'minimal', 'spotlight'),
-        ).toBe('spotlight');
+    it('keeps the server-authorized preview and exit controls across shopping navigation', async () => {
+        state.props.previewTemplate = 'spotlight';
+        const root = mount('public/Home', 'minimal');
         for (const page of [
+            'public/Home',
             'public/Products',
             'public/Product',
             'public/Cart',
         ]) {
+            reactive(state).component = page;
+            await nextTick();
             expect(
-                resolveStorefrontTemplate(page, 'minimal', 'spotlight'),
-            ).toBe('minimal');
+                root
+                    .querySelector('.storefront')
+                    ?.getAttribute('data-home-template'),
+            ).toBe('spotlight');
+            expect(
+                root.querySelector('.template-preview-note')?.textContent,
+            ).toContain('Your live website is unchanged');
+            expect(
+                root.querySelector('a[href="/?home_template=live"]')
+                    ?.textContent,
+            ).toContain('Exit preview');
         }
+        reactive(state).props.previewTemplate = null;
+        await nextTick();
+        expect(
+            root
+                .querySelector('.storefront')
+                ?.getAttribute('data-home-template'),
+        ).toBe('minimal');
+        expect(root.querySelector('.template-preview-note')).toBeNull();
     });
     it('falls back safely and leaves unrelated pages untouched', () => {
         expect(resolveStorefrontTemplate('public/Products', 'unknown')).toBe(
@@ -132,6 +151,9 @@ describe('storefront theme resolution', () => {
         expect(resolveStorefrontTemplate('public/Product', '__proto__')).toBe(
             'classic',
         );
+        expect(
+            resolveStorefrontTemplate('public/Products', 'minimal', 'unknown'),
+        ).toBe('minimal');
         expect(
             resolveStorefrontTemplate('public/Checkout', 'boutique'),
         ).toBeUndefined();

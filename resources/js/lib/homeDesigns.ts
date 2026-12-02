@@ -80,8 +80,8 @@ export const homeDesigns: Record<
     },
 };
 
-/** Only shopping pages inherit the published homepage design. Admin previews
- * remain local to Home and never replace a customer's published selection. */
+/** The server only shares a preview for verified administrators. Its session
+ * selection follows navigation without changing the published website setting. */
 export function resolveStorefrontTemplate(
     component: string,
     saved: unknown,
@@ -98,7 +98,8 @@ export function resolveStorefrontTemplate(
         return undefined;
     }
     const selection =
-        component === 'public/Home' && typeof preview === 'string'
+        typeof preview === 'string' &&
+        Object.prototype.hasOwnProperty.call(homeDesigns, preview)
             ? preview
             : saved;
     return typeof selection === 'string' &&

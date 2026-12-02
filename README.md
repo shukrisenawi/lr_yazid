@@ -98,7 +98,11 @@ banners, products and categories are retained. Preview overrides are admin-only;
 visitors always receive the published layout. The default remains Everyday Blue.
 The saved design also applies to Products, Product Details and Cart, including
 direct visits: colours, typography, product cards, form controls and cart summary
-surfaces use the same design. Unsaved Home previews do not change shopping pages.
+surfaces use the same design. Admin previews also follow navigation from Home to
+Products and Product Details in the same admin session, including search and
+reloads. The preview banner remains visible; **Exit preview** restores the live
+design. Saving website settings also ends preview mode. Preview never changes
+the published setting or other visitors' designs.
 Run migrations when deploying this feature.
 
 ## Verification

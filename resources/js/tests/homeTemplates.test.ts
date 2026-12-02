@@ -110,9 +110,8 @@ describe('home templates', () => {
                     .querySelector('[data-template]')
                     ?.getAttribute('data-template'),
             ).toBe(template);
-            expect(
-                root.querySelector('.template-preview-note')?.textContent,
-            ).toContain('Your live website is unchanged');
+            // The persistent layout owns the preview banner on all shopping pages.
+            expect(root.querySelector('.template-preview-note')).toBeNull();
             expect(
                 root.querySelector(`[data-composition="${template}"]`),
             ).not.toBeNull();
@@ -120,9 +119,6 @@ describe('home templates', () => {
             expect(root.textContent).not.toMatch(
                 /Pratonton|Pilihan|Simpan|Kembali|Sedang aktif/,
             );
-            expect(
-                root.querySelector('a[href="/admin/website-settings"]'),
-            ).not.toBeNull();
         },
     );
     it('preserves published banners instead of replacing them with the fallback hero', () => {

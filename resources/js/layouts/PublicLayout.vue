@@ -8,7 +8,7 @@ import { websiteCopy } from '@/lib/websiteCopy';
 import WebsiteHead from '@/components/WebsiteHead.vue';
 import BrandLogo from '@/components/BrandLogo.vue';
 import FloatingCart from '@/components/FloatingCart.vue';
-import { resolveStorefrontTemplate } from '@/lib/homeDesigns';
+import { homeDesigns, resolveStorefrontTemplate } from '@/lib/homeDesigns';
 import '../../css/home-designs.css';
 import '../../css/storefront-commerce.css';
 const page = usePage();
@@ -91,6 +91,25 @@ const homeTemplate = computed(() =>
                 </div>
             </nav>
         </header>
+        <aside
+            v-if="page.props.previewTemplate && homeTemplate"
+            class="template-preview-note"
+            aria-label="Design preview"
+        >
+            <span
+                >Template preview
+                <strong>{{ homeDesigns[homeTemplate]?.label }}</strong> · Your
+                live website is unchanged.</span
+            >
+            <div class="flex flex-wrap items-center gap-5">
+                <Link href="/admin/website-settings"
+                    >Back to settings <ArrowUpRight :size="15"
+                /></Link>
+                <Link href="/?home_template=live"
+                    >Exit preview <X :size="15"
+                /></Link>
+            </div>
+        </aside>
         <main><slot /></main>
         <footer
             class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 border-t px-6 py-8 text-sm text-muted-foreground"

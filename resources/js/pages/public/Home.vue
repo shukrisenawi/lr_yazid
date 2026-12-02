@@ -72,16 +72,6 @@ const sections = computed(() => {
             :content="design.intro"
     /></Head>
     <div class="home-design" :data-template="template">
-        <aside v-if="previewTemplate" class="template-preview-note">
-            <span
-                >Template preview <strong>{{ design.label }}</strong> · Your
-                live website is unchanged.</span
-            >
-            <Link href="/admin/website-settings"
-                >Back to settings <ArrowUpRight :size="15"
-            /></Link>
-        </aside>
-
         <HomeBanner v-if="banners.length" :banners="banners" custom-layout>
             <template #default="{ banner }"
                 ><HomeHero v-bind="heroProps" :banner="banner"

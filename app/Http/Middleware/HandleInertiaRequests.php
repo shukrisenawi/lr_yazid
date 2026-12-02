@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\WebsiteSetting;
 use App\Services\CartService;
+use App\Services\StorefrontPreview;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -46,6 +47,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'website' => fn () => WebsiteSetting::publicData(),
+            'previewTemplate' => fn () => app(StorefrontPreview::class)->template($request),
             'copy' => __('interface'),
             'footerPages' => fn () => ContentPage::where('status', 'published')->where('show_in_footer', true)->orderBy('title')->get(['title', 'slug']),
             'cartCount' => fn () => app(CartService::class)->count($request),

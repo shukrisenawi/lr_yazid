@@ -7,6 +7,7 @@ use App\Models\HomepageBanner;
 use App\Models\Product;
 use App\Models\User;
 use App\Models\WebsiteSetting;
+use App\Services\StorefrontPreview;
 use App\Services\WebsiteContentService;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -162,6 +163,66 @@ class WebsiteContentTest extends TestCase
                     ->component($component)->where('website.home_template', $template));
             }
         }
+    }
+
+    public function test_preview_survives_product_navigation_filters_and_reload_for_all_templates(): void
+    {
+        $settings = WebsiteSetting::current();
+        Product::create(['name' => 'Preview product', 'slug' => 'preview-product',
+            'sku' => 'PREVIEW', 'price_sen' => 1000, 'stock' => 10, 'status' => 'active']);
+        $this->actingAs($this->admin);
+        foreach (array_keys(config('home_templates')) as $template) {
+            $this->get('/?home_template='.$template)->assertSessionHas(StorefrontPreview::SESSION_KEY, $template);
+            foreach (['/products', '/products?search=Preview&sort=price_asc', '/products/preview-product', '/'] as $url) {
+                $this->get($url)->assertInertia(fn (Assert $view) => $view
+                    ->where('previewTemplate', $template)->where('website.home_template', 'classic'));
+            }
+        }
+        $this->assertSame('classic', $settings->fresh()->home_template);
+        $this->assertSame(1, $settings->fresh()->version);
+        $this->assertDatabaseCount('website_changes', 0);
+    }
+
+    public function test_exit_preview_restores_the_live_design_on_following_pages(): void
+    {
+        $this->actingAs($this->admin)->get('/?home_template=boutique');
+        $this->get('/?home_template=live')->assertSessionMissing(StorefrontPreview::SESSION_KEY)
+            ->assertInertia(fn (Assert $view) => $view->where('previewTemplate', null));
+        $this->get('/products')->assertInertia(fn (Assert $view) => $view
+            ->where('previewTemplate', null)->where('website.home_template', 'classic'));
+    }
+
+    public function test_preview_does_not_leak_to_customers_or_unverified_admins(): void
+    {
+        $this->actingAs($this->admin)->get('/?home_template=boutique');
+        $this->actingAs(User::factory()->create())->get('/products?home_template=editorial')
+            ->assertSessionMissing(StorefrontPreview::SESSION_KEY)
+            ->assertInertia(fn (Assert $view) => $view
+                ->where('previewTemplate', null)->where('website.home_template', 'classic'));
+        $this->withSession([StorefrontPreview::SESSION_KEY => 'spotlight'])->get('/cart')
+            ->assertInertia(fn (Assert $view) => $view->where('previewTemplate', null));
+        $this->admin->forceFill(['email_verified_at' => null])->save();
+        $this->actingAs($this->admin)->get('/?home_template=editorial')
+            ->assertInertia(fn (Assert $view) => $view->where('previewTemplate', null));
+    }
+
+    public function test_saving_settings_exits_preview_and_publishes_the_selected_design(): void
+    {
+        $this->actingAs($this->admin)->get('/?home_template=editorial');
+        $this->put('/admin/website-settings', $this->settings(['home_template' => 'boutique']))
+            ->assertSessionHasNoErrors()->assertSessionMissing(StorefrontPreview::SESSION_KEY);
+        $this->get('/products')->assertInertia(fn (Assert $view) => $view
+            ->where('previewTemplate', null)->where('website.home_template', 'boutique'));
+    }
+
+    public function test_invalid_preview_queries_clear_the_preview_without_publishing(): void
+    {
+        $this->actingAs($this->admin)->get('/?home_template=boutique');
+        $this->get('/products?home_template[]=editorial')->assertSessionMissing(StorefrontPreview::SESSION_KEY)
+            ->assertInertia(fn (Assert $view) => $view->where('previewTemplate', null));
+        $this->withSession([StorefrontPreview::SESSION_KEY => 'unknown'])->get('/products')
+            ->assertInertia(fn (Assert $view) => $view->where('previewTemplate', null));
+        $this->assertDatabaseCount('website_changes', 0);
     }
 
     public function test_stale_template_changes_are_rejected_and_omission_preserves_selection(): void
