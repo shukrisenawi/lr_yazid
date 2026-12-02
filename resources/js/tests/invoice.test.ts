@@ -87,4 +87,16 @@ describe('immutable invoice document', () => {
         expect(print).toHaveBeenCalledTimes(1);
         expect(root.querySelector('a')?.getAttribute('href')).toBe('/orders/1');
     });
+    it('renders a structured form with column headers and a separate total paid', () => {
+        const root = mount();
+        expect(root.querySelector('.invoice-document')).not.toBeNull();
+        expect(root.querySelectorAll('th[scope="col"]')).toHaveLength(5);
+        expect(root.querySelector('.document-details')?.textContent).toContain(
+            'PAY-TEST',
+        );
+        expect(root.querySelector('.grand-total')?.textContent).toContain(
+            '11.00',
+        );
+        expect(root.querySelector('.item-sku')?.textContent).toBe('QA');
+    });
 });

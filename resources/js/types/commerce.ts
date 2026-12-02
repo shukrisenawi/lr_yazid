@@ -1,3 +1,5 @@
+import type { Invoice } from '@/types/invoice';
+
 export type Address = {
     id: number;
     full_name: string;
@@ -56,7 +58,7 @@ export type Order = {
         reason: string;
         created_at: string;
     } | null;
-    invoice?: { id: number; reference: string } | null;
+    invoice?: Invoice | null;
     courier_name?: string | null;
     tracking_number?: string | null;
     fulfillment_history?: {

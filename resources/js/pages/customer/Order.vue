@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import OrderSummary from '@/components/OrderSummary.vue';
+import InvoiceDocument from '@/components/InvoiceDocument.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import { manualRefundCopy as refundCopy } from '@/lib/manualRefundCopy';
 import { money } from '@/types/catalog';
 import { dateTime, type Order } from '@/types/commerce';
 defineProps<{ order: Order; paymentEnabled: boolean }>();
 const form = useForm({});
+function print() {
+    window.print();
+}
 function cancel(id: number) {
     if (
         confirm('Cancel this pending order and release any stock reservations?')
@@ -116,7 +120,29 @@ function cancel(id: number) {
         >
             {{ Object.values(form.errors).join(' ') }}
         </p>
-        <div class="mt-8 grid gap-8 lg:grid-cols-[1.5fr_1fr]">
+        <template v-if="order.invoice">
+            <div class="mt-6 flex justify-end print:hidden">
+                <button
+                    class="rounded-md bg-emerald-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-800"
+                    @click="print"
+                >
+                    Print / Save PDF
+                </button>
+            </div>
+            <InvoiceDocument :invoice="order.invoice" class="mt-4" />
+            <div class="mt-4 space-y-3 text-sm print:hidden">
+                <p v-if="order.fulfillment_status">
+                    Fulfillment status: {{ order.fulfillment_status }}
+                </p>
+                <p v-if="order.notes">
+                    <strong>Order notes:</strong> {{ order.notes }}
+                </p>
+            </div>
+            <p v-if="order.tracking_number" class="mt-4 text-sm print:hidden">
+                {{ order.courier_name }} · {{ order.tracking_number }}
+            </p>
+        </template>
+        <div v-else class="mt-8 grid gap-8 lg:grid-cols-[1.5fr_1fr]">
             <section>
                 <h2 class="text-xl font-semibold">Order items</h2>
                 <article

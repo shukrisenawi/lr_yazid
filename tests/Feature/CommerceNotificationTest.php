@@ -190,6 +190,13 @@ class CommerceNotificationTest extends TestCase
         $this->assertCount(1, $message->getAttachments());
         $this->assertSame($invoice->reference.'.html', $message->getAttachments()[0]->getFilename());
         $this->assertStringContainsString($order->reference, $message->getAttachments()[0]->getBody());
+        $document = $message->getAttachments()[0]->getBody();
+        $this->assertStringContainsString('Bill to / Pelanggan', $document);
+        $this->assertStringContainsString('border-top:5px solid #243c35', $document);
+        $this->assertStringContainsString('Total paid / Jumlah dibayar', $document);
+        $this->assertStringContainsString('Test payment, not a live payment.', $document);
+        $this->assertStringContainsString('not a tax invoice or validated e-Invoice', $document);
+        $this->assertStringContainsString(route('invoices.show', $invoice), $document);
         $this->user->notifyNow($notice, ['mail']);
         $this->assertDatabaseCount('invoices', 1);
         $this->assertCount(1, Mail::getSymfonyTransport()->messages());

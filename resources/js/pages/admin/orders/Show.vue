@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import OrderSummary from '@/components/OrderSummary.vue';
+import InvoiceDocument from '@/components/InvoiceDocument.vue';
 import ManualRefundLedger from '@/components/ManualRefundLedger.vue';
 import { orderCopy as copy } from '@/lib/orderCopy';
 import { documentCopy } from '@/lib/documentCopy';
@@ -36,8 +37,11 @@ function cancelOrder() {
             <Link href="/admin/orders" class="text-sm underline">{{
                 copy.back
             }}</Link
-            ><button class="text-sm underline" @click="print">
-                {{ copy.invoice }}
+            ><button
+                class="rounded-md bg-emerald-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-800"
+                @click="print"
+            >
+                {{ order.invoice ? documentCopy.print : copy.invoice }}
             </button>
         </div>
         <h1 class="mt-6 text-3xl font-semibold">{{ order.reference }}</h1>
@@ -69,51 +73,67 @@ function cancelOrder() {
         >
             {{ Object.values(invoiceForm.errors).join(' ') }}
         </p>
-        <p class="mt-3 text-sm">
-            {{ dateTime(order.created_at) }} · {{ order.payment_status }} ·
-            {{ order.customer_name }} · {{ order.customer_email }}
+        <InvoiceDocument
+            v-if="order.invoice"
+            :invoice="order.invoice"
+            class="mt-6"
+        />
+        <p v-if="order.invoice" class="mt-4 text-sm print:hidden">
+            Payment status: {{ order.payment_status }} · {{ copy.fulfillment }}:
+            {{ order.fulfillment_status ?? '—' }}
+            <span v-if="order.tracking_number">
+                · {{ order.courier_name }} · {{ order.tracking_number }}</span
+            >
         </p>
-        <p
-            v-if="order.shipping_address"
-            class="mt-4 text-sm whitespace-pre-line"
-        >
-            {{
-                Object.values(order.shipping_address).filter(Boolean).join(', ')
-            }}
-        </p>
-        <div class="mt-8 grid items-start gap-8 md:grid-cols-2">
-            <section>
-                <h2 class="text-xl font-semibold">{{ copy.items }}</h2>
-                <article
-                    v-for="item in order.items"
-                    :key="item.id"
-                    class="border-b py-4 text-sm"
-                >
-                    <p class="font-medium">
-                        {{ item.product_name }} {{ item.variant_name }}
+        <template v-else>
+            <p class="mt-3 text-sm">
+                {{ dateTime(order.created_at) }} · {{ order.payment_status }} ·
+                {{ order.customer_name }} · {{ order.customer_email }}
+            </p>
+            <p
+                v-if="order.shipping_address"
+                class="mt-4 text-sm whitespace-pre-line"
+            >
+                {{
+                    Object.values(order.shipping_address)
+                        .filter(Boolean)
+                        .join(', ')
+                }}
+            </p>
+            <div class="mt-8 grid items-start gap-8 md:grid-cols-2">
+                <section>
+                    <h2 class="text-xl font-semibold">{{ copy.items }}</h2>
+                    <article
+                        v-for="item in order.items"
+                        :key="item.id"
+                        class="border-b py-4 text-sm"
+                    >
+                        <p class="font-medium">
+                            {{ item.product_name }} {{ item.variant_name }}
+                        </p>
+                        <p class="mt-2">
+                            {{ item.sku }} · {{ item.quantity }} ×
+                            {{ money(item.unit_price_sen) }} =
+                            {{ money(item.line_total_sen) }}
+                        </p>
+                    </article>
+                </section>
+                <aside class="rounded-xl border p-6">
+                    <OrderSummary
+                        :subtotal="order.subtotal_sen"
+                        :shipping="order.shipping_fee_sen"
+                        :total="order.total_sen"
+                    />
+                    <p class="mt-5 text-sm">
+                        {{ copy.fulfillment }}:
+                        {{ order.fulfillment_status ?? '—' }}
                     </p>
-                    <p class="mt-2">
-                        {{ item.sku }} · {{ item.quantity }} ×
-                        {{ money(item.unit_price_sen) }} =
-                        {{ money(item.line_total_sen) }}
+                    <p v-if="order.tracking_number" class="mt-3 text-sm">
+                        {{ order.courier_name }} · {{ order.tracking_number }}
                     </p>
-                </article>
-            </section>
-            <aside class="rounded-xl border p-6">
-                <OrderSummary
-                    :subtotal="order.subtotal_sen"
-                    :shipping="order.shipping_fee_sen"
-                    :total="order.total_sen"
-                />
-                <p class="mt-5 text-sm">
-                    {{ copy.fulfillment }}:
-                    {{ order.fulfillment_status ?? '—' }}
-                </p>
-                <p v-if="order.tracking_number" class="mt-3 text-sm">
-                    {{ order.courier_name }} · {{ order.tracking_number }}
-                </p>
-            </aside>
-        </div>
+                </aside>
+            </div>
+        </template>
         <form
             v-if="
                 order.shipping_address &&
