@@ -184,7 +184,22 @@ const heroProduct = computed(() =>
     max-width: 1280px;
     border: 1px solid var(--soft-border);
     border-radius: 24px;
-    background: var(--soft-tint);
+    background:
+        radial-gradient(
+            ellipse at 85% 15%,
+            rgb(67 141 224 / 12%),
+            transparent 58%
+        ),
+        radial-gradient(
+            ellipse at 10% 100%,
+            rgb(255 152 0 / 7%),
+            transparent 50%
+        ),
+        var(--soft-panel);
+}
+.brand-backdrop {
+    display: flow-root;
+    background: transparent;
 }
 .brand-hero::before {
     display: none;

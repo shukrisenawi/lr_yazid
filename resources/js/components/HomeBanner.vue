@@ -45,14 +45,14 @@ watch(
 <template>
     <section
         v-if="current"
-        class="mx-auto max-w-7xl px-6 py-12 md:py-16"
+        class="banner-slider relative isolate mx-auto max-w-7xl overflow-hidden px-6 py-12 md:py-16"
         aria-roledescription="carousel"
         :aria-label="copy.banners"
         @mouseenter="hovered = true"
         @mouseleave="hovered = false"
         @focusin="paused = true"
     >
-        <div class="grid items-center gap-8 md:grid-cols-2 md:gap-12">
+        <div class="relative grid items-center gap-8 md:grid-cols-2 md:gap-12">
             <div class="min-w-0">
                 <h1
                     class="max-w-xl text-4xl leading-[1.1] font-semibold tracking-tight [overflow-wrap:anywhere] lg:text-5xl"
@@ -83,11 +83,19 @@ watch(
                 class="aspect-[5/4] w-full rounded-lg object-cover"
             />
         </div>
+        <img
+            :src="current.image_url"
+            alt=""
+            aria-hidden="true"
+            class="banner-atmosphere"
+            width="1000"
+            height="800"
+        />
         <div
             v-if="banners.length > 1"
             role="group"
             :aria-label="copy.slide"
-            class="mt-6 flex flex-wrap gap-3"
+            class="relative mt-6 flex flex-wrap gap-3"
         >
             <button
                 v-for="(banner, itemIndex) in banners"
@@ -115,3 +123,49 @@ watch(
         </div>
     </section>
 </template>
+
+<style scoped>
+.banner-slider {
+    margin-block: 24px;
+    border: 1px solid var(--soft-border, var(--border));
+    border-radius: 24px;
+    background:
+        radial-gradient(
+            ellipse at 90% 5%,
+            rgb(67 141 224 / 12%),
+            transparent 60%
+        ),
+        radial-gradient(
+            ellipse at 5% 100%,
+            rgb(255 152 0 / 7%),
+            transparent 50%
+        ),
+        color-mix(in srgb, var(--background) 72%, transparent);
+}
+.banner-atmosphere {
+    position: absolute;
+    inset: -15%;
+    z-index: -1;
+    width: 130%;
+    height: 130%;
+    max-width: none;
+    object-fit: cover;
+    opacity: 0.09;
+    filter: blur(64px);
+    pointer-events: none;
+}
+@media (max-width: 767px) {
+    .banner-slider {
+        margin: 12px;
+        border-radius: 20px;
+    }
+}
+@media (prefers-reduced-transparency: reduce) {
+    .banner-slider {
+        background: var(--secondary);
+    }
+    .banner-atmosphere {
+        display: none;
+    }
+}
+</style>
