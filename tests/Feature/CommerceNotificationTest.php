@@ -191,9 +191,11 @@ class CommerceNotificationTest extends TestCase
         $this->assertSame($invoice->reference.'.html', $message->getAttachments()[0]->getFilename());
         $this->assertStringContainsString($order->reference, $message->getAttachments()[0]->getBody());
         $document = $message->getAttachments()[0]->getBody();
-        $this->assertStringContainsString('Bill to / Pelanggan', $document);
+        $this->assertStringContainsString('Bill to', $document);
         $this->assertStringContainsString('border-top:5px solid #243c35', $document);
-        $this->assertStringContainsString('Total paid / Jumlah dibayar', $document);
+        $this->assertStringContainsString('Total paid', $document);
+        $this->assertStringContainsString('<html lang="en">', $document);
+        $this->assertStringNotContainsString('Pelanggan', $document);
         $this->assertStringContainsString('Test payment, not a live payment.', $document);
         $this->assertStringContainsString('not a tax invoice or validated e-Invoice', $document);
         $this->assertStringContainsString(route('invoices.show', $invoice), $document);

@@ -11,7 +11,7 @@ const document = computed<Invoice>(() => ({
     issued_at: props.order.created_at,
     snapshot: {
         seller: {
-            seller_name: 'Order summary / Ringkasan pesanan',
+            seller_name: 'Order summary',
             seller_address: '',
             seller_email: '',
             registration_number: null,

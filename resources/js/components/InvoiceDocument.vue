@@ -11,11 +11,7 @@ defineProps<{ invoice: Invoice; summary?: boolean }>();
         <header class="document-header">
             <div>
                 <p class="document-label">
-                    {{
-                        summary
-                            ? 'Order document / Dokumen pesanan'
-                            : 'Issued by / Dikeluarkan oleh'
-                    }}
+                    {{ summary ? 'Order document' : 'Issued by' }}
                 </p>
                 <h2 class="seller-name">
                     {{ invoice.snapshot.seller.seller_name }}
@@ -40,7 +36,7 @@ defineProps<{ invoice: Invoice; summary?: boolean }>();
 
         <div class="document-parties">
             <section>
-                <h2 class="document-label">{{ copy.buyer }} / Pelanggan</h2>
+                <h2 class="document-label">{{ copy.buyer }}</h2>
                 <p class="buyer-name">
                     {{ invoice.snapshot.buyer.customer_name }}
                 </p>
@@ -102,7 +98,7 @@ defineProps<{ invoice: Invoice; summary?: boolean }>();
                 <thead>
                     <tr>
                         <th scope="col" class="item-number">No.</th>
-                        <th scope="col">{{ copy.items }} / Butiran</th>
+                        <th scope="col">{{ copy.items }}</th>
                         <th scope="col" class="numeric">Qty</th>
                         <th scope="col" class="numeric">{{ copy.unit }}</th>
                         <th scope="col" class="numeric">{{ copy.total }}</th>
@@ -140,7 +136,7 @@ defineProps<{ invoice: Invoice; summary?: boolean }>();
 
         <div class="document-bottom">
             <div class="document-note">
-                <h2 class="document-label">Notes / Catatan</h2>
+                <h2 class="document-label">Notes</h2>
                 <p v-if="invoice.snapshot.seller.footer_note" class="address">
                     {{ invoice.snapshot.seller.footer_note }}
                 </p>
@@ -171,11 +167,11 @@ defineProps<{ invoice: Invoice; summary?: boolean }>();
             </dl>
         </div>
         <footer class="document-footer">
-            <p>Thank you for your order. / Terima kasih atas pesanan anda.</p>
+            <p>Thank you for your order.</p>
             <p>
                 {{
                     summary
-                        ? 'Order summary only. Not an invoice or proof of payment. / Bukan invois atau bukti pembayaran.'
+                        ? 'Order summary only. Not an invoice or proof of payment.'
                         : copy.disclaimer
                 }}
             </p>
