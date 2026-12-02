@@ -4,7 +4,10 @@ import { ArrowUpRight } from '@lucide/vue';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { websiteCopy as copy } from '@/lib/websiteCopy';
 import type { PublicBanner } from '@/types/website';
-const props = defineProps<{ banners: PublicBanner[] }>();
+const props = defineProps<{
+    banners: PublicBanner[];
+    customLayout?: boolean;
+}>();
 const index = ref(0);
 const paused = ref(false);
 const hovered = ref(false);
@@ -45,7 +48,8 @@ watch(
 <template>
     <section
         v-if="current"
-        class="banner-slider banner-colour-field relative isolate w-full overflow-hidden"
+        class="banner-slider relative isolate w-full overflow-hidden"
+        :class="customLayout ? 'design-banner' : 'banner-colour-field'"
         :data-background="current.background_theme || 'blue-white'"
         :style="{
             '--gradient-start': current.gradient_start || '#bfdbfe',
@@ -57,53 +61,60 @@ watch(
         @mouseleave="hovered = false"
         @focusin="paused = true"
     >
-        <div class="relative mx-auto max-w-7xl px-6 py-12 md:py-16">
-            <div
-                class="relative grid items-center gap-8 md:grid-cols-2 md:gap-12"
-            >
-                <div class="min-w-0">
-                    <h1
-                        class="max-w-xl text-4xl leading-[1.1] font-semibold tracking-tight [overflow-wrap:anywhere] lg:text-5xl"
-                    >
-                        {{ current.title }}
-                    </h1>
-                    <p
-                        v-if="current.subtitle"
-                        class="mt-5 max-w-lg text-lg leading-relaxed [overflow-wrap:anywhere] text-stone-600 dark:text-stone-400"
-                    >
-                        {{ current.subtitle }}
-                    </p>
-                    <Link
-                        v-if="current.link_path && current.link_label"
-                        :href="current.link_path"
-                        class="mt-7 inline-flex max-w-full items-center gap-4 rounded-md bg-emerald-800 px-5 py-3 text-sm font-medium text-white hover:bg-emerald-900"
-                        >{{ current.link_label
-                        }}<ArrowUpRight :size="18" class="shrink-0"
-                    /></Link>
+        <div
+            :class="{
+                'banner-container relative mx-auto max-w-7xl px-6 py-12 md:py-16':
+                    !customLayout,
+            }"
+        >
+            <slot :banner="current">
+                <div
+                    class="banner-layout relative grid items-center gap-8 md:grid-cols-2 md:gap-12"
+                >
+                    <div class="banner-copy min-w-0">
+                        <h1
+                            class="max-w-xl text-4xl leading-[1.1] font-semibold tracking-tight [overflow-wrap:anywhere] lg:text-5xl"
+                        >
+                            {{ current.title }}
+                        </h1>
+                        <p
+                            v-if="current.subtitle"
+                            class="mt-5 max-w-lg text-lg leading-relaxed [overflow-wrap:anywhere] text-stone-600 dark:text-stone-400"
+                        >
+                            {{ current.subtitle }}
+                        </p>
+                        <Link
+                            v-if="current.link_path && current.link_label"
+                            :href="current.link_path"
+                            class="mt-7 inline-flex max-w-full items-center gap-4 rounded-md bg-emerald-800 px-5 py-3 text-sm font-medium text-white hover:bg-emerald-900"
+                            >{{ current.link_label
+                            }}<ArrowUpRight :size="18" class="shrink-0"
+                        /></Link>
+                    </div>
+                    <img
+                        :key="current.id"
+                        :src="current.image_url"
+                        :alt="current.image_alt || ''"
+                        width="1000"
+                        height="800"
+                        :fetchpriority="index === 0 ? 'high' : 'auto'"
+                        class="banner-image aspect-[5/4] w-full rounded-lg object-cover"
+                    />
                 </div>
                 <img
-                    :key="current.id"
                     :src="current.image_url"
-                    :alt="current.image_alt || ''"
+                    alt=""
+                    aria-hidden="true"
+                    class="banner-atmosphere"
                     width="1000"
                     height="800"
-                    :fetchpriority="index === 0 ? 'high' : 'auto'"
-                    class="aspect-[5/4] w-full rounded-lg object-cover"
                 />
-            </div>
-            <img
-                :src="current.image_url"
-                alt=""
-                aria-hidden="true"
-                class="banner-atmosphere"
-                width="1000"
-                height="800"
-            />
+            </slot>
             <div
                 v-if="banners.length > 1"
                 role="group"
                 :aria-label="copy.slide"
-                class="relative mt-6 flex flex-wrap gap-3"
+                class="banner-controls relative mt-6 flex flex-wrap gap-3"
             >
                 <button
                     v-for="(banner, itemIndex) in banners"

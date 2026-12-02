@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\UserRole;
 use App\Models\Category;
 use App\Models\ContentPage;
 use App\Models\HomepageBanner;
 use App\Models\Product;
+use App\Models\WebsiteSetting;
 use App\Services\CatalogCardService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -24,10 +26,16 @@ class CatalogController extends Controller
             }
         }
 
+        $preview = $request->user()?->role === UserRole::Admin
+            ? $request->query('home_template') : null;
+        $preview = is_string($preview) && array_key_exists($preview, config('home_templates')) ? $preview : null;
+        $limit = ($preview ?? WebsiteSetting::query()->whereKey(1)->value('home_template')) === 'compact' ? 5 : 4;
+
         return Inertia::render('public/Home', [
+            'previewTemplate' => $preview,
             'banners' => HomepageBanner::visible(),
-            'featured' => $cards->query()->where('status', 'active')->where('is_featured', true)->latest()->limit(4)->get()->map($cards->data(...)),
-            'latest' => $cards->query()->where('status', 'active')->where('is_featured', false)->latest()->limit(4)->get()->map($cards->data(...)),
+            'featured' => $cards->query()->where('status', 'active')->where('is_featured', true)->latest()->limit($limit)->get()->map($cards->data(...)),
+            'latest' => $cards->query()->where('status', 'active')->where('is_featured', false)->latest()->limit($limit)->get()->map($cards->data(...)),
             'categories' => Category::whereHas('products', fn ($query) => $query->where('status', 'active'))->orderBy('name')->get(),
         ]);
     }

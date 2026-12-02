@@ -86,6 +86,21 @@ administrator accounts. All monetary form inputs and price displays use RM
 price filters, retain integer sen (8900 = RM 89.00).
 Sale times use Asia/Kuala_Lumpur. Archiving never deletes product records.
 
+## Homepage design templates
+
+Open **Admin → Website → Website settings → Homepage design** to choose from ten
+distinct layouts: Everyday Blue, Quiet Studio, The Journal, After Hours,
+Market Square, Rose Atelier, Object Gallery, Greenhouse, The Daily Edit and
+Quick Shop. Each has its own hero composition, palette and product presentation.
+The gallery includes visual previews. Use **Preview this design** to open the real homepage without
+publishing changes, then **Save changes** to activate the selection. Existing
+banners, products and categories are retained. Preview overrides are admin-only;
+visitors always receive the published layout. The default remains Everyday Blue.
+The saved design also applies to Products, Product Details and Cart, including
+direct visits: colours, typography, product cards, form controls and cart summary
+surfaces use the same design. Unsaved Home previews do not change shopping pages.
+Run migrations when deploying this feature.
+
 ## Verification
 
 ```sh

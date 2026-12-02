@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Enums\UserRole;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class WebsiteSettingRequest extends FormRequest
 {
@@ -24,6 +25,7 @@ class WebsiteSettingRequest extends FormRequest
     {
         return [
             'website_name' => ['required', 'string', 'max:80'],
+            'home_template' => ['sometimes', 'required', Rule::in(array_keys(config('home_templates')))],
             'contact_email' => ['nullable', 'email', 'max:254'],
             'contact_phone' => ['nullable', 'string', 'max:40', 'regex:/^[+0-9() .-]+$/'],
             'address' => ['nullable', 'string', 'max:1000'],

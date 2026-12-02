@@ -27,18 +27,20 @@ function clear() {
 </script>
 <template>
     <Head title="Shopping Cart" />
-    <div class="mx-auto max-w-7xl px-6 py-12">
-        <h1 class="text-4xl font-semibold tracking-tight">Your cart</h1>
+    <div class="store-cart shop-container mx-auto max-w-7xl px-6 py-12">
+        <header class="shop-page-heading">
+            <h1 class="text-4xl font-semibold tracking-tight">Your cart</h1>
+        </header>
         <div
             v-if="cart.items.length"
-            class="mt-8 grid items-start gap-10 lg:grid-cols-[1.5fr_1fr]"
+            class="cart-layout mt-8 grid items-start gap-10 lg:grid-cols-[1.5fr_1fr]"
         >
-            <section aria-label="Cart items">
+            <section aria-label="Cart items" class="cart-items">
                 <section
                     v-for="group in groups"
                     :key="group.title"
                     :aria-label="group.title"
-                    class="mb-8"
+                    class="cart-group mb-8"
                 >
                     <h2 class="text-xl font-semibold">{{ group.title }}</h2>
                     <p class="mt-1 mb-4 text-sm text-muted-foreground">
@@ -62,7 +64,7 @@ function clear() {
                     </button>
                 </div>
             </section>
-            <aside class="rounded-xl border p-6">
+            <aside class="cart-summary rounded-xl border p-6">
                 <h2 class="mb-6 text-xl font-semibold">Order summary</h2>
                 <OrderSummary
                     :subtotal="cart.subtotal_sen"
@@ -79,7 +81,7 @@ function clear() {
                 <Link
                     v-if="cart.valid"
                     href="/checkout"
-                    class="mt-6 block rounded-md bg-emerald-800 px-5 py-3 text-center font-medium text-white"
+                    class="store-primary-action mt-6 block rounded-md bg-emerald-800 px-5 py-3 text-center font-medium text-white"
                     >Proceed to checkout</Link
                 >
                 <p v-else class="mt-5 text-sm text-muted-foreground">
@@ -93,7 +95,7 @@ function clear() {
         </div>
         <section
             v-else
-            class="mt-8 rounded-xl border border-dashed px-6 py-16 text-center"
+            class="cart-empty mt-8 rounded-xl border border-dashed px-6 py-16 text-center"
         >
             <h2 class="text-xl font-medium">Your cart is empty</h2>
             <p class="mt-3 text-muted-foreground">
@@ -101,7 +103,7 @@ function clear() {
             </p>
             <Link
                 href="/products"
-                class="mt-6 inline-block rounded-md bg-emerald-800 px-5 py-3 text-white"
+                class="store-primary-action mt-6 inline-block rounded-md bg-emerald-800 px-5 py-3 text-white"
                 >Continue shopping</Link
             >
         </section>

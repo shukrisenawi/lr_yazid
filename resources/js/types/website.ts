@@ -1,4 +1,5 @@
 export type Website = {
+    home_template: string;
     website_name: string;
     logo_url: string | null;
     favicon_url: string | null;

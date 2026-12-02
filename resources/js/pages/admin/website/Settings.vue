@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import { ArrowUpRight } from '@lucide/vue';
 import { ref } from 'vue';
 import ImageUpload from '@/components/ImageUpload.vue';
 import { websiteCopy as copy } from '@/lib/websiteCopy';
@@ -7,12 +8,14 @@ import { paymentSettingsCopy } from '@/lib/paymentSettingsCopy';
 import type { Website } from '@/types/website';
 const props = defineProps<{
     settings: Omit<Website, 'logo_url' | 'favicon_url'> & { version: number };
+    homeTemplates: Record<string, { name: string; description: string }>;
 }>();
 const page = usePage();
 const uploadKey = ref(0);
 const form = useForm({
     _method: 'put',
     website_name: props.settings.website_name,
+    home_template: props.settings.home_template ?? 'classic',
     contact_email: props.settings.contact_email ?? '',
     contact_phone: props.settings.contact_phone ?? '',
     address: props.settings.address ?? '',
@@ -44,7 +47,7 @@ function save() {
 </script>
 <template>
     <Head :title="copy.settings" />
-    <div class="mx-auto w-full max-w-4xl p-6 md:p-10">
+    <div class="mx-auto w-full max-w-6xl p-6 md:p-10">
         <h1 class="text-3xl font-semibold">{{ copy.settings }}</h1>
         <p class="mt-4 text-sm leading-relaxed text-muted-foreground">
             {{ copy.settingsHelp }}
@@ -58,6 +61,105 @@ function save() {
             }}</Link>
         </nav>
         <form class="mt-8 space-y-6" @submit.prevent="save">
+            <fieldset class="rounded-xl border p-5">
+                <legend class="px-2 text-lg font-semibold">
+                    Homepage design
+                </legend>
+                <p class="mb-5 text-sm text-muted-foreground">
+                    Ten different visual directions, not just colour variations.
+                    Preview a design with your own products and banners before
+                    publishing. Your live website only changes when you save.
+                </p>
+                <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    <div
+                        v-for="(template, key, index) in homeTemplates"
+                        :key="key"
+                        class="flex flex-col overflow-hidden rounded-lg border transition-colors focus-within:ring-2 focus-within:ring-primary"
+                        :class="
+                            form.home_template === key
+                                ? 'border-primary bg-primary/5'
+                                : 'hover:bg-muted'
+                        "
+                    >
+                        <label class="block cursor-pointer">
+                            <img
+                                :src="`/images/home-templates/${key}.webp`"
+                                :alt="`${template.name} layout preview`"
+                                width="640"
+                                height="390"
+                                loading="lazy"
+                                class="aspect-[640/390] w-full border-b bg-muted object-contain"
+                            />
+                            <span class="flex items-start gap-3 p-4">
+                                <input
+                                    v-model="form.home_template"
+                                    type="radio"
+                                    name="home_template"
+                                    :value="key"
+                                    class="mt-1 accent-primary"
+                                />
+                                <span>
+                                    <span class="block font-semibold"
+                                        >{{
+                                            String(index + 1).padStart(2, '0')
+                                        }}
+                                        · {{ template.name }}</span
+                                    >
+                                    <span
+                                        class="mt-1 block text-sm text-muted-foreground"
+                                        >{{ template.description }}</span
+                                    >
+                                    <span
+                                        v-if="settings.home_template === key"
+                                        class="mt-2 block text-xs font-medium text-primary"
+                                        >Currently live</span
+                                    >
+                                </span>
+                            </span>
+                        </label>
+                        <a
+                            :href="`/?home_template=${key}`"
+                            target="_blank"
+                            rel="noopener"
+                            class="mt-auto flex items-center justify-between border-t px-4 py-3 text-xs font-medium hover:bg-muted"
+                            :aria-label="`Preview ${template.name}`"
+                            >Preview this design
+                            <ArrowUpRight :size="15" aria-hidden="true"
+                        /></a>
+                    </div>
+                </div>
+                <div class="mt-5 flex flex-wrap items-center gap-4">
+                    <a
+                        :href="`/?home_template=${form.home_template}`"
+                        target="_blank"
+                        rel="noopener"
+                        class="inline-flex items-center gap-3 rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted"
+                        >Preview selected design
+                        <ArrowUpRight :size="16" aria-hidden="true"
+                    /></a>
+                    <span class="text-sm text-muted-foreground"
+                        >Selected:
+                        {{ homeTemplates[form.home_template]?.name }}</span
+                    >
+                    <button
+                        :disabled="form.processing || !!form.errors.version"
+                        class="ml-auto rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+                    >
+                        {{ form.processing ? 'Saving…' : copy.save }}
+                    </button>
+                </div>
+                <p class="mt-3 text-xs text-muted-foreground">
+                    Images show sample layouts. Your published products, banners
+                    and categories are kept.
+                </p>
+                <p
+                    v-if="form.errors.home_template"
+                    role="alert"
+                    class="mt-3 text-sm text-red-700 dark:text-red-400"
+                >
+                    {{ form.errors.home_template }}
+                </p>
+            </fieldset>
             <label class="grid gap-2 text-sm"
                 ><span
                     >{{ copy.name }}

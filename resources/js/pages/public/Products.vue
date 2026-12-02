@@ -27,15 +27,17 @@ const form = useForm({
 <template>
     <Head title="Products" />
     <div class="collection-refresh storefront-soft">
-        <div class="mx-auto max-w-7xl px-6 py-12">
-            <h1 class="text-4xl font-semibold tracking-tight">
-                The collection
-            </h1>
-            <p class="mt-3 text-stone-600 dark:text-stone-400">
-                Find something for your everyday.
-            </p>
+        <div class="shop-container mx-auto max-w-7xl px-6 py-12">
+            <header class="shop-page-heading">
+                <h1 class="text-4xl font-semibold tracking-tight">
+                    The collection
+                </h1>
+                <p class="mt-3 text-muted-foreground">
+                    Find something for your everyday.
+                </p>
+            </header>
             <form
-                class="mt-8 grid items-end gap-4 rounded-lg border p-5 sm:grid-cols-2 lg:grid-cols-6"
+                class="shop-filters mt-8 grid items-end gap-4 rounded-lg border p-5 sm:grid-cols-2 lg:grid-cols-6"
                 @submit.prevent="form.get('/products', { preserveState: true })"
             >
                 <label class="grid gap-2 text-sm lg:col-span-2"
@@ -85,7 +87,7 @@ const form = useForm({
                     /></label>
                 </div>
                 <button
-                    class="rounded-md bg-emerald-800 px-5 py-2.5 text-white disabled:opacity-50"
+                    class="store-primary-action rounded-md bg-emerald-800 px-5 py-2.5 text-white disabled:opacity-50"
                     :disabled="form.processing"
                 >
                     Apply filters
@@ -104,7 +106,7 @@ const form = useForm({
             </p>
             <div
                 v-if="products.data.length"
-                class="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4"
+                class="design-products shop-product-grid"
             >
                 <ProductCard
                     v-for="product in products.data"
@@ -132,15 +134,9 @@ const form = useForm({
     min-height: 80dvh;
 }
 .collection-refresh > div > form {
-    border-color: var(--soft-border);
-    border-radius: 16px;
-    background: var(--soft-panel);
-}
-.collection-refresh :deep(article) {
-    padding: 12px 12px 20px;
-    border: 1px solid var(--soft-border);
-    border-radius: 16px;
-    background: var(--soft-panel);
+    border-color: var(--home-line);
+    border-radius: var(--home-radius);
+    background: var(--home-panel);
 }
 .collection-refresh :deep(input),
 .collection-refresh select {

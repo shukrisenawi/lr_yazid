@@ -8,15 +8,29 @@ import { websiteCopy } from '@/lib/websiteCopy';
 import WebsiteHead from '@/components/WebsiteHead.vue';
 import BrandLogo from '@/components/BrandLogo.vue';
 import FloatingCart from '@/components/FloatingCart.vue';
+import { resolveStorefrontTemplate } from '@/lib/homeDesigns';
+import '../../css/home-designs.css';
+import '../../css/storefront-commerce.css';
 const page = usePage();
 const isAdmin = computed(() => page.props.auth.user?.role === 'admin');
 const menuOpen = ref(false);
 const copy = computed(() => page.props.copy as Record<string, string>);
+const homeTemplate = computed(() =>
+    resolveStorefrontTemplate(
+        page.component,
+        page.props.website.home_template,
+        page.props.previewTemplate,
+    ),
+);
 </script>
 
 <template>
     <WebsiteHead />
-    <div class="storefront min-h-dvh bg-background text-foreground">
+    <div
+        class="storefront min-h-dvh bg-background text-foreground"
+        :data-home-template="homeTemplate"
+        :data-template="homeTemplate"
+    >
         <header class="storefront-header border-b border-border bg-card">
             <nav
                 class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-3"

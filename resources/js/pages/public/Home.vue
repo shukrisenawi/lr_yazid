@@ -1,258 +1,201 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { ArrowUpRight, ShieldCheck, Users, Sparkles } from '@lucide/vue';
+import {
+    ArrowUpRight,
+    ShieldCheck,
+    Users,
+    Sparkles,
+    ArrowRight,
+} from '@lucide/vue';
 import { computed } from 'vue';
 import ProductCard from '@/components/ProductCard.vue';
 import HomeBanner from '@/components/HomeBanner.vue';
+import HomeHero from '@/components/home/HomeHero.vue';
+import { homeDesigns } from '@/lib/homeDesigns';
 import type { PublicBanner } from '@/types/website';
 import type { ProductCardData, Category } from '@/types/catalog';
+
 const props = defineProps<{
     banners: PublicBanner[];
     featured: ProductCardData[];
     latest: ProductCardData[];
     categories: Category[];
+    previewTemplate?: string | null;
 }>();
 const page = usePage();
-const copy = computed(() => page.props.copy as Record<string, string>);
-const heroProduct = computed(() =>
-    [...props.featured, ...props.latest].find((product) => product.images[0]),
+const template = computed(
+    () =>
+        props.previewTemplate ?? page.props.website.home_template ?? 'classic',
 );
+const design = computed(
+    () => homeDesigns[template.value] ?? homeDesigns.classic,
+);
+const products = computed(() => [
+    ...new Map(
+        [...props.featured, ...props.latest].map((product) => [
+            product.id,
+            product,
+        ]),
+    ).values(),
+]);
+const heroProps = computed(() => ({
+    template: template.value,
+    products: products.value,
+    categories: props.categories,
+    siteName: page.props.website.website_name,
+}));
+const categoryFirst = computed(() =>
+    ['catalog', 'discovery', 'compact'].includes(template.value),
+);
+const sections = computed(() => {
+    const featured = {
+        key: 'featured',
+        title: design.value.featured,
+        products: props.featured,
+    };
+    const latest = {
+        key: 'latest',
+        title: design.value.latest,
+        products: props.latest,
+    };
+    return (
+        template.value === 'discovery' ? [latest, featured] : [featured, latest]
+    ).filter((section) => section.products.length);
+});
 </script>
 
 <template>
     <Head title="Home"
-        ><meta head-key="description" name="description" :content="copy.intro"
+        ><meta
+            head-key="description"
+            name="description"
+            :content="design.intro"
     /></Head>
-    <div class="home-refresh storefront-soft">
-        <div v-if="banners.length" class="brand-backdrop">
-            <HomeBanner :banners="banners" />
-        </div>
-        <section
-            v-else
-            class="brand-hero banner-colour-field relative isolate overflow-hidden"
-            data-background="blue-white"
-        >
-            <div
-                class="relative mx-auto grid max-w-7xl items-center gap-10 px-6 py-12 md:grid-cols-[1.1fr_0.9fr] md:py-16"
+    <div class="home-design" :data-template="template">
+        <aside v-if="previewTemplate" class="template-preview-note">
+            <span
+                >Template preview <strong>{{ design.label }}</strong> · Your
+                live website is unchanged.</span
             >
-                <div class="hero-copy">
-                    <p
-                        class="mb-5 flex items-center gap-3 text-xs font-semibold tracking-[0.16em] text-primary uppercase"
-                    >
-                        <span
-                            class="h-0.5 w-8 bg-[var(--brand-orange)]"
-                            aria-hidden="true"
-                        ></span>
-                        {{ page.props.website.website_name }}
-                    </p>
-                    <h1
-                        class="max-w-xl text-4xl leading-[1.1] font-semibold tracking-tight sm:text-5xl lg:text-6xl"
-                    >
-                        {{ copy.headline }}
-                    </h1>
-                    <p
-                        class="mt-5 max-w-md text-lg leading-relaxed text-muted-foreground"
-                    >
-                        {{ copy.intro }}
-                    </p>
-                    <Link
-                        href="/products"
-                        class="brand-button mt-7 inline-flex items-center gap-5 rounded-md bg-primary px-6 py-3.5 font-medium text-primary-foreground"
-                    >
-                        Browse products
-                        <ArrowUpRight :size="18" />
-                    </Link>
-                </div>
-                <div
-                    class="hero-art relative mx-auto flex aspect-square w-full max-w-[440px] items-center justify-center"
-                >
-                    <Link
-                        v-if="heroProduct"
-                        :href="`/products/${heroProduct.slug}`"
-                        class="hero-product"
-                    >
-                        <img
-                            :src="heroProduct.images[0].url"
-                            :alt="heroProduct.name"
-                            width="600"
-                            height="600"
-                            fetchpriority="high"
-                        />
-                        <span class="hero-product-caption"
-                            ><span>{{ heroProduct.name }}</span
-                            ><ArrowUpRight :size="20"
-                        /></span>
-                    </Link>
-                    <img
-                        v-else
-                        src="/images/brand/logo-mark.png"
-                        alt="csiti.my shopping cart with colourful shopping bags"
-                        width="1027"
-                        height="965"
-                        fetchpriority="high"
-                        class="relative w-[82%] object-contain drop-shadow-xl"
-                    />
-                </div>
-            </div>
-        </section>
-        <section
-            v-if="featured.length"
-            class="mx-auto max-w-7xl px-6 pt-12 pb-16"
-        >
-            <div class="mb-8 flex items-center justify-between gap-4">
-                <h2 class="text-3xl font-semibold tracking-tight">
-                    Selected for your everyday
-                </h2>
-                <Link href="/products" class="text-sm underline"
-                    >View all products</Link
-                >
-            </div>
-            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                <ProductCard
-                    v-for="product in featured"
-                    :key="product.id"
-                    :product="product"
-                />
-            </div>
-        </section>
-        <section v-if="latest.length" class="mx-auto max-w-7xl px-6 pb-16">
-            <h2 class="mb-8 text-3xl font-semibold">New to the collection</h2>
-            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                <ProductCard
-                    v-for="product in latest"
-                    :key="product.id"
-                    :product="product"
-                />
-            </div>
-        </section>
+            <Link href="/admin/website-settings"
+                >Back to settings <ArrowUpRight :size="15"
+            /></Link>
+        </aside>
+
+        <HomeBanner v-if="banners.length" :banners="banners" custom-layout>
+            <template #default="{ banner }"
+                ><HomeHero v-bind="heroProps" :banner="banner"
+            /></template>
+        </HomeBanner>
+        <HomeHero v-else v-bind="heroProps" />
+
         <nav
-            v-if="categories.length"
+            v-if="categories.length && categoryFirst"
+            class="design-category-directory"
             aria-label="Product categories"
-            class="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-6 pb-12"
         >
-            <h2 class="mr-4 font-medium">Explore categories</h2>
+            <div>
+                <span class="category-intro">Find your own way</span>
+                <h2>Explore by category</h2>
+            </div>
+            <Link
+                v-for="(category, index) in categories"
+                :key="category.id"
+                :href="`/products?category=${category.id}`"
+            >
+                <span class="category-index">{{
+                    String(index + 1).padStart(2, '0')
+                }}</span
+                >{{ category.name }}<ArrowUpRight :size="24" />
+            </Link>
+            <Link href="/products"
+                ><span class="category-index">All</span>Everything in
+                store<ArrowUpRight :size="24"
+            /></Link>
+        </nav>
+
+        <section
+            v-for="section in sections"
+            :key="section.key"
+            class="design-collection"
+            :class="`collection-${section.key}`"
+        >
+            <header class="collection-heading">
+                <h2>{{ section.title }}</h2>
+                <Link href="/products"
+                    >View all products <ArrowUpRight :size="18"
+                /></Link>
+            </header>
+            <div class="design-products">
+                <ProductCard
+                    v-for="product in section.products"
+                    :key="product.id"
+                    :product="product"
+                />
+            </div>
+        </section>
+        <section v-if="!products.length" class="design-empty">
+            <Sparkles :size="32" />
+            <h2>A fresh collection is on its way.</h2>
+            <p>Come back soon to discover your next everyday favourite.</p>
+            <Link href="/products" class="design-cta"
+                >Explore the store<ArrowRight :size="18"
+            /></Link>
+        </section>
+
+        <nav
+            v-if="categories.length && !categoryFirst"
+            class="design-category-links"
+            aria-label="Product categories"
+        >
+            <h2>Explore categories</h2>
             <Link
                 v-for="category in categories"
                 :key="category.id"
                 :href="`/products?category=${category.id}`"
-                class="rounded-md border px-4 py-2 text-sm hover:underline"
-                >{{ category.name }}</Link
-            >
+                >{{ category.name }}<ArrowUpRight :size="17"
+            /></Link>
         </nav>
-        <section
-            class="mx-auto grid max-w-7xl gap-8 border-t border-stone-200 px-6 py-10 md:grid-cols-3 dark:border-stone-800"
-        >
-            <div class="flex gap-4">
-                <Sparkles class="mt-1 shrink-0 text-emerald-700" />
-                <div>
-                    <h2 class="font-semibold">Considered essentials</h2>
-                    <p
-                        class="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-400"
-                    >
-                        A thoughtful approach to everyday living.
-                    </p>
-                </div>
+
+        <section class="design-membership">
+            <span class="membership-mark" aria-hidden="true">+</span>
+            <div>
+                <h2>There’s more to being part of it.</h2>
+                <p>
+                    Explore VIP membership and discover a more personal
+                    connection.
+                </p>
             </div>
-            <div class="flex gap-4">
-                <Users class="mt-1 shrink-0 text-emerald-700" />
-                <div>
-                    <h2 class="font-semibold">A personal connection</h2>
-                    <p
-                        class="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-400"
-                    >
-                        One account for your collective experience.
-                    </p>
-                </div>
+            <Link href="/vip-membership"
+                >Explore membership <ArrowUpRight :size="18"
+            /></Link>
+        </section>
+        <section class="design-benefits" aria-label="Shopping with us">
+            <div>
+                <Sparkles :size="22" /><span
+                    ><strong>Considered essentials</strong
+                    ><small
+                        >A thoughtful approach to everyday living.</small
+                    ></span
+                >
             </div>
-            <div class="flex gap-4">
-                <ShieldCheck class="mt-1 shrink-0 text-emerald-700" />
-                <div>
-                    <h2 class="font-semibold">Your account, protected</h2>
-                    <p
-                        class="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-400"
-                    >
-                        Email verification and additional security controls.
-                    </p>
-                </div>
+            <div>
+                <Users :size="22" /><span
+                    ><strong>A personal connection</strong
+                    ><small
+                        >One account for your collective experience.</small
+                    ></span
+                >
+            </div>
+            <div>
+                <ShieldCheck :size="22" /><span
+                    ><strong>Your account, protected</strong
+                    ><small
+                        >Email verification and additional security
+                        controls.</small
+                    ></span
+                >
             </div>
         </section>
     </div>
 </template>
-
-<style scoped>
-.home-refresh {
-    padding-bottom: 24px;
-}
-.brand-hero {
-    margin: 0;
-    max-width: none;
-    border: 0;
-    border-radius: 0;
-}
-.brand-backdrop {
-    display: flow-root;
-    background: transparent;
-}
-.brand-hero::before {
-    display: none;
-}
-.hero-art {
-    max-width: 400px;
-}
-.hero-product {
-    display: block;
-    width: 100%;
-    overflow: hidden;
-    border-radius: 16px;
-    background: var(--soft-panel);
-    transform: rotate(3deg);
-    box-shadow: 0 12px 36px rgb(7 61 121 / 5%);
-    transition: transform 240ms ease;
-}
-.hero-product:hover {
-    transform: rotate(0);
-}
-.hero-product img {
-    width: 100%;
-    aspect-ratio: 1.12;
-    object-fit: cover;
-}
-.hero-product-caption {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 18px 22px;
-    font-weight: 600;
-}
-.home-refresh :deep(article) {
-    padding: 12px 12px 20px;
-    border: 1px solid var(--soft-border);
-    border-radius: 16px;
-    background: var(--soft-panel);
-}
-.home-refresh nav a {
-    background: var(--soft-panel);
-    border-radius: 999px;
-}
-.home-refresh > section:last-child {
-    border-radius: 20px;
-    background: var(--soft-tint);
-}
-@media (max-width: 767px) {
-    .hero-art {
-        max-width: 300px;
-    }
-    .hero-product {
-        transform: none;
-    }
-    .home-refresh > section:last-child {
-        margin-inline: 12px;
-    }
-}
-@media (prefers-reduced-motion: reduce) {
-    .hero-product {
-        transition: none;
-        transform: none;
-    }
-}
-</style>

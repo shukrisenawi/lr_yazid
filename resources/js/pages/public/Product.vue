@@ -24,7 +24,7 @@ watch(variant, (value) => {
             :content="product.meta_description || product.short_description"
     /></Head>
     <div class="product-refresh storefront-soft">
-        <div class="mx-auto max-w-7xl px-6 py-10">
+        <div class="shop-container mx-auto max-w-7xl px-6 py-10">
             <Link
                 href="/products"
                 class="text-sm text-muted-foreground hover:underline"
@@ -157,7 +157,7 @@ watch(variant, (value) => {
             </section>
             <section v-if="related.length" class="mt-16">
                 <h2 class="mb-8 text-2xl font-semibold">You may also like</h2>
-                <div class="grid gap-6 sm:grid-cols-3">
+                <div class="design-products shop-related-products">
                     <ProductCard
                         v-for="item in related"
                         :key="item.id"
@@ -176,21 +176,21 @@ watch(variant, (value) => {
 }
 .product-stage {
     padding: 24px;
-    border: 1px solid var(--soft-border);
-    border-radius: 24px;
-    background: var(--soft-panel);
-    box-shadow: 0 12px 48px rgb(7 61 121 / 2%);
+    border: 1px solid var(--home-line);
+    border-radius: var(--home-radius);
+    background: var(--home-panel);
 }
 .product-gallery {
     padding: 16px;
-    border-radius: 16px;
-    background: var(--soft-tint);
+    border-radius: var(--home-radius);
+    background: var(--home-bg);
 }
 .product-gallery > img {
-    border-radius: 12px;
+    border-radius: var(--home-radius);
 }
 .product-gallery button {
-    background: var(--soft-panel);
+    background: var(--home-panel);
+    border-radius: var(--home-radius);
 }
 .product-gallery .selected-image {
     border-color: var(--primary);
@@ -203,7 +203,7 @@ watch(variant, (value) => {
 .product-summary > p:first-child {
     display: inline-block;
     padding: 6px 12px;
-    border-radius: 999px;
+    border-radius: var(--home-radius);
     color: var(--primary);
     background: var(--secondary);
 }
@@ -230,17 +230,11 @@ watch(variant, (value) => {
 .product-description {
     max-width: none;
     padding: 32px;
-    border-radius: 20px;
-    background: var(--soft-tint);
+    border-radius: var(--home-radius);
+    background: var(--home-panel);
 }
 .product-description :deep(.rich-content) {
     max-width: 70ch;
-}
-.product-refresh :deep(article) {
-    padding: 12px 12px 20px;
-    border: 1px solid var(--soft-border);
-    border-radius: 16px;
-    background: var(--soft-panel);
 }
 @media (max-width: 767px) {
     .product-refresh > div {
@@ -249,7 +243,7 @@ watch(variant, (value) => {
     .product-stage {
         gap: 20px;
         padding: 12px;
-        border-radius: 20px;
+        border-radius: var(--home-radius);
     }
     .product-gallery {
         padding: 10px;

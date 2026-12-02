@@ -14,7 +14,10 @@ class WebsiteSettingController extends Controller
 {
     public function edit(): Response
     {
-        return Inertia::render('admin/website/Settings', ['settings' => WebsiteSetting::current()]);
+        return Inertia::render('admin/website/Settings', [
+            'settings' => WebsiteSetting::current(),
+            'homeTemplates' => config('home_templates'),
+        ]);
     }
 
     public function update(WebsiteSettingRequest $request, WebsiteContentService $service): RedirectResponse

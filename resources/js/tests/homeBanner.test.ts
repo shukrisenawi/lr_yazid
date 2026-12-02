@@ -50,6 +50,32 @@ function mount(items: PublicBanner[]) {
     return root;
 }
 describe('homepage banners', () => {
+    it('keeps slide controls working with a custom template composition', async () => {
+        const root = document.createElement('div');
+        document.body.append(root);
+        app = createApp({
+            render: () =>
+                h(
+                    HomeBanner,
+                    { banners, customLayout: true },
+                    {
+                        default: ({ banner }: { banner: PublicBanner }) =>
+                            h(
+                                'h1',
+                                { class: 'custom-template-title' },
+                                banner.title,
+                            ),
+                    },
+                ),
+        });
+        app.mount(root);
+        expect(root.querySelector('.design-banner')).not.toBeNull();
+        expect(root.querySelector('.banner-colour-field')).toBeNull();
+        expect(root.querySelector('h1')?.textContent).toBe(banners[0].title);
+        root.querySelectorAll('button')[1].click();
+        await nextTick();
+        expect(root.querySelector('h1')?.textContent).toBe(banners[1].title);
+    });
     it('passes saved custom gradient colours to the slider background', () => {
         const root = mount([
             {

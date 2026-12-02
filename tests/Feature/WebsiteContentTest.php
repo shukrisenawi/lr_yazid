@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\UserRole;
 use App\Models\HomepageBanner;
+use App\Models\Product;
 use App\Models\User;
 use App\Models\WebsiteSetting;
 use App\Services\WebsiteContentService;
@@ -105,6 +106,73 @@ class WebsiteContentTest extends TestCase
         WebsiteSetting::current()->delete();
         $this->assertSame(1, WebsiteSetting::current()->id);
         $this->assertDatabaseCount('website_settings', 1);
+    }
+
+    public function test_all_ten_home_templates_can_be_saved_and_published(): void
+    {
+        $templates = config('home_templates');
+        $this->assertCount(10, $templates);
+        $this->assertSame('en', config('app.locale'));
+        $this->assertSame('en', config('app.fallback_locale'));
+        $this->assertSame('Everyday Blue', $templates['classic']['name']);
+        $this->assertSame('Rose Atelier', $templates['boutique']['name']);
+        $this->get('/')->assertInertia(fn (Assert $view) => $view
+            ->where('website.home_template', 'classic')->where('previewTemplate', null));
+        $this->actingAs($this->admin)->get('/admin/website-settings')
+            ->assertInertia(fn (Assert $view) => $view->has('homeTemplates', 10));
+        foreach (array_keys($templates) as $template) {
+            $version = WebsiteSetting::current()->version;
+            $this->put('/admin/website-settings', $this->settings([
+                'home_template' => $template, 'version' => $version,
+            ]))->assertSessionHasNoErrors();
+            $this->assertSame($template, WebsiteSetting::current()->home_template);
+            $this->get('/')->assertInertia(fn (Assert $view) => $view->where('website.home_template', $template));
+        }
+    }
+
+    public function test_home_template_preview_is_admin_only_and_does_not_publish(): void
+    {
+        $this->get('/?home_template=editorial')->assertInertia(fn (Assert $view) => $view
+            ->where('previewTemplate', null)->where('website.home_template', 'classic'));
+        $this->actingAs(User::factory()->create())->get('/?home_template=editorial')
+            ->assertInertia(fn (Assert $view) => $view->where('previewTemplate', null));
+        $this->actingAs($this->admin)->get('/?home_template=editorial')
+            ->assertInertia(fn (Assert $view) => $view
+                ->where('previewTemplate', 'editorial')->where('website.home_template', 'classic'));
+        $this->get('/?home_template[]=editorial')->assertInertia(fn (Assert $view) => $view->where('previewTemplate', null));
+        $this->put('/admin/website-settings', $this->settings(['home_template' => 'unknown']))
+            ->assertSessionHasErrors('home_template');
+        $this->put('/admin/website-settings', $this->settings(['home_template' => null]))
+            ->assertSessionHasErrors('home_template');
+    }
+
+    public function test_published_design_is_shared_across_the_entire_shopping_flow(): void
+    {
+        $customer = User::factory()->create();
+        $product = Product::create(['name' => 'Theme test product', 'slug' => 'theme-test-product',
+            'sku' => 'THEME-TEST', 'price_sen' => 1000, 'stock' => 10, 'status' => 'active']);
+        $this->actingAs($customer)->post('/cart/items', ['product_id' => $product->id, 'quantity' => 1])
+            ->assertSessionHasNoErrors();
+        $settings = WebsiteSetting::current();
+        foreach (array_keys(config('home_templates')) as $template) {
+            $settings->update(['home_template' => $template]);
+            foreach (['/' => 'public/Home', '/products' => 'public/Products',
+                '/products/theme-test-product' => 'public/Product', '/cart' => 'public/Cart'] as $url => $component) {
+                $this->get($url)->assertInertia(fn (Assert $view) => $view
+                    ->component($component)->where('website.home_template', $template));
+            }
+        }
+    }
+
+    public function test_stale_template_changes_are_rejected_and_omission_preserves_selection(): void
+    {
+        $this->actingAs($this->admin)->put('/admin/website-settings', $this->settings(['home_template' => 'boutique']))
+            ->assertSessionHasNoErrors();
+        $this->put('/admin/website-settings', $this->settings(['home_template' => 'compact']))
+            ->assertSessionHasErrors('version');
+        $this->put('/admin/website-settings', $this->settings(['version' => 2]))
+            ->assertSessionHasNoErrors();
+        $this->assertSame('boutique', WebsiteSetting::current()->home_template);
     }
 
     public function test_brand_migration_updates_the_old_name_but_preserves_custom_names(): void
