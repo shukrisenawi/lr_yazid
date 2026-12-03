@@ -10,7 +10,6 @@ const props = defineProps<{
 }>();
 const index = ref(0);
 const paused = ref(false);
-const hovered = ref(false);
 let timer: ReturnType<typeof setInterval> | undefined;
 let mounted = false;
 const current = computed(() => props.banners[index.value] ?? props.banners[0]);
@@ -20,7 +19,7 @@ function stopAutoplay() {
 }
 function startAutoplay() {
     stopAutoplay();
-    if (!mounted || paused.value || hovered.value || props.banners.length < 2) {
+    if (!mounted || paused.value || props.banners.length < 2) {
         return;
     }
     timer = setInterval(() => {
@@ -31,7 +30,7 @@ function selectBanner(itemIndex: number) {
     index.value = itemIndex;
     startAutoplay();
 }
-watch([paused, hovered, () => props.banners.length], startAutoplay);
+watch([paused, () => props.banners.length], startAutoplay);
 onMounted(() => {
     mounted = true;
     startAutoplay();
@@ -57,8 +56,6 @@ watch(
         }"
         aria-roledescription="carousel"
         :aria-label="copy.banners"
-        @mouseenter="hovered = true"
-        @mouseleave="hovered = false"
         @focusin="paused = true"
     >
         <div

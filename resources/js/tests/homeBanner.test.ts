@@ -141,16 +141,25 @@ describe('homepage banners', () => {
         app = undefined;
         expect(vi.getTimerCount()).toBe(0);
     });
-    it('pauses on hover or keyboard focus and supports pause and play', async () => {
+    it('keeps autoplay running while the pointer is over the banner', async () => {
         vi.useFakeTimers();
         const root = mount(banners);
         const section = root.querySelector('section')!;
+        expect(root.querySelectorAll('button')[2].textContent).toContain(
+            'Pause slideshow',
+        );
         section.dispatchEvent(new MouseEvent('mouseenter'));
         await vi.advanceTimersByTimeAsync(5000);
-        expect(root.querySelector('h1')?.textContent).toBe(banners[0].title);
+        expect(root.querySelector('h1')?.textContent).toBe(banners[1].title);
         section.dispatchEvent(new MouseEvent('mouseleave'));
         await vi.advanceTimersByTimeAsync(5000);
-        expect(root.querySelector('h1')?.textContent).toBe(banners[1].title);
+        expect(root.querySelector('h1')?.textContent).toBe(banners[0].title);
+    });
+    it('pauses on keyboard focus and supports pause and play', async () => {
+        vi.useFakeTimers();
+        const root = mount(banners);
+        const section = root.querySelector('section')!;
+        await vi.advanceTimersByTimeAsync(5000);
         section.dispatchEvent(new FocusEvent('focusin'));
         await vi.advanceTimersByTimeAsync(5000);
         expect(root.querySelector('h1')?.textContent).toBe(banners[1].title);
