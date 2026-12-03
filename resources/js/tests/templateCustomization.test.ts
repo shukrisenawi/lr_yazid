@@ -1,11 +1,15 @@
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { createApp, h, nextTick, reactive, type App } from 'vue';
+import { readFileSync } from 'node:fs';
 import TemplateStyleEditor from '@/components/TemplateStyleEditor.vue';
 import StorefrontCustomization from '@/components/StorefrontCustomization.vue';
 import {
     customizationCss,
+    googleFontOptions,
+    type FontKey,
     type TemplateCustomization,
 } from '@/lib/templateCustomization';
+const googleFontsCss = readFileSync('resources/css/google-fonts.css', 'utf8');
 
 let app: App | undefined;
 afterEach(() => {
@@ -13,6 +17,30 @@ afterEach(() => {
     document.body.innerHTML = '';
 });
 describe('template customization CSS', () => {
+    it.each(Object.entries(googleFontOptions))(
+        'supports Google Font %s on body and headings',
+        (key, font) => {
+            const css = customizationCss('executive', {
+                font: key as FontKey,
+                heading_font: key as FontKey,
+            });
+            expect(css).toContain(`--custom-body-font:${font.stack}`);
+            expect(css).toContain(`--home-heading-font:${font.stack}`);
+            expect(googleFontsCss).toContain(`font-family: '${font.label}'`);
+        },
+    );
+    it('ships real self-hosted WOFF2 files and avoids external font URLs', () => {
+        expect(googleFontsCss).not.toMatch(/url\(['"]?https?:/);
+        const files = [...googleFontsCss.matchAll(/url\('([^']+)'\)/g)].map(
+            (match) => match[1],
+        );
+        expect(files).toHaveLength(14);
+        for (const file of files) {
+            expect(
+                readFileSync(`resources/css/${file}`).subarray(0, 4).toString(),
+            ).toBe('wOF2');
+        }
+    });
     it('leaves defaults and unrelated pages untouched', () => {
         expect(customizationCss('executive', {})).toBe('');
         expect(customizationCss(undefined, { radius: 12 })).toBe('');
@@ -64,6 +92,34 @@ describe('template customization CSS', () => {
     });
 });
 describe('template style editor', () => {
+    it('groups Google Fonts separately and previews a selected font', async () => {
+        const state = reactive<{ value: TemplateCustomization }>({ value: {} });
+        const root = document.createElement('div');
+        document.body.append(root);
+        app = createApp({
+            render: () =>
+                h(TemplateStyleEditor, {
+                    templateName: 'Executive',
+                    modelValue: state.value,
+                    'onUpdate:modelValue': (value: TemplateCustomization) => {
+                        state.value = value;
+                    },
+                }),
+        });
+        app.mount(root);
+        expect(
+            root.querySelectorAll('optgroup[label="Google Fonts"] option'),
+        ).toHaveLength(20);
+        const body = root.querySelector('select')!;
+        body.value = 'poppins';
+        body.dispatchEvent(new Event('change'));
+        await nextTick();
+        expect(state.value.font).toBe('poppins');
+        expect(
+            (root.querySelector('[aria-label="Style preview"]') as HTMLElement)
+                .style.fontFamily,
+        ).toContain('Poppins');
+    });
     it('edits typography, radius and independent colors, warns about contrast and resets', async () => {
         const state = reactive<{ value: TemplateCustomization }>({ value: {} });
         const root = document.createElement('div');

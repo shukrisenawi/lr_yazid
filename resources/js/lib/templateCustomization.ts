@@ -1,6 +1,6 @@
 import { homeDesigns } from './homeDesigns';
 
-export const fontOptions = {
+export const systemFontOptions = {
     default: { label: 'Template default', stack: '' },
     instrument: {
         label: 'Instrument Sans',
@@ -19,6 +19,23 @@ export const fontOptions = {
     },
     mono: { label: 'Courier New', stack: '"Courier New", Courier, monospace' },
 } as const;
+
+export const googleFontOptions = {
+    poppins: { label: 'Poppins', stack: '"Poppins", sans-serif' },
+    roboto: { label: 'Roboto', stack: '"Roboto", sans-serif' },
+    open_sans: { label: 'Open Sans', stack: '"Open Sans", sans-serif' },
+    montserrat: { label: 'Montserrat', stack: '"Montserrat", sans-serif' },
+    nunito: { label: 'Nunito', stack: '"Nunito", sans-serif' },
+    dm_sans: { label: 'DM Sans', stack: '"DM Sans", sans-serif' },
+    raleway: { label: 'Raleway', stack: '"Raleway", sans-serif' },
+    lato: { label: 'Lato', stack: '"Lato", sans-serif' },
+    playfair_display: {
+        label: 'Playfair Display',
+        stack: '"Playfair Display", Georgia, serif',
+    },
+    lora: { label: 'Lora', stack: '"Lora", Georgia, serif' },
+} as const;
+export const fontOptions = { ...systemFontOptions, ...googleFontOptions };
 
 export const colorOptions = {
     background: {

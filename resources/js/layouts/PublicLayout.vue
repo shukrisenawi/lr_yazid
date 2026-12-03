@@ -14,6 +14,7 @@ import '../../css/home-designs.css';
 import '../../css/storefront-commerce.css';
 import '../../css/original-storefront.css';
 import '../../css/storefront-customization.css';
+import '../../css/google-fonts.css';
 const page = usePage();
 const isAdmin = computed(() => page.props.auth.user?.role === 'admin');
 const menuOpen = ref(false);

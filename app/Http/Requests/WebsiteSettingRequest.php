@@ -32,13 +32,16 @@ class WebsiteSettingRequest extends FormRequest
     /** @return array<string, mixed> */
     public function rules(): array
     {
+        $fonts = ['default', 'instrument', 'arial', 'verdana', 'trebuchet', 'georgia', 'times', 'mono',
+            'poppins', 'roboto', 'open_sans', 'montserrat', 'nunito', 'dm_sans', 'raleway', 'lato', 'playfair_display', 'lora'];
+
         return [
             'website_name' => ['required', 'string', 'max:80'],
             'home_template' => ['sometimes', 'required', Rule::in(array_keys(config('home_templates')))],
             'template_customizations' => ['sometimes', 'array:'.implode(',', array_keys(config('home_templates'))), 'max:'.count(config('home_templates'))],
             'template_customizations.*' => ['array:font,heading_font,radius,light,dark'],
-            'template_customizations.*.font' => ['nullable', 'string', Rule::in(['default', 'instrument', 'arial', 'verdana', 'trebuchet', 'georgia', 'times', 'mono'])],
-            'template_customizations.*.heading_font' => ['nullable', 'string', Rule::in(['default', 'instrument', 'arial', 'verdana', 'trebuchet', 'georgia', 'times', 'mono'])],
+            'template_customizations.*.font' => ['nullable', 'string', Rule::in($fonts)],
+            'template_customizations.*.heading_font' => ['nullable', 'string', Rule::in($fonts)],
             'template_customizations.*.radius' => ['nullable', 'integer', 'min:0', 'max:32'],
             'template_customizations.*.light' => ['array:background,text,muted,accent,accent_text,panel,border'],
             'template_customizations.*.dark' => ['array:background,text,muted,accent,accent_text,panel,border'],

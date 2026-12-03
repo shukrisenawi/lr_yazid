@@ -127,7 +127,13 @@ The style sample updates immediately; **Save changes** publishes the settings.
 Full-page preview links show saved styles. Individual colors and the selected
 template can be reset to defaults. Low-contrast color pairs show a warning.
 Shopping pages and admin previews use the same styles; admin screens stay unchanged.
-Fonts use the bundled Instrument Sans or device fonts, with no remote font requests.
+Body and heading selectors include ten **Google Fonts**: Poppins, Roboto,
+Open Sans, Montserrat, Nunito, DM Sans, Raleway, Lato, Playfair Display and Lora.
+The editor preview and storefront use the actual selected fonts. Existing
+Instrument Sans and device font options remain available. Google Fonts are
+self-hosted as WOFF2 Latin subsets under `resources/fonts/google/`, with their OFL
+licenses and `font-display: swap`. Only used fonts are downloaded; visitors
+make no remote font requests to Google.
 Custom CSS and font URLs are not accepted. Banner-specific backgrounds continue
 to use the existing banner editor.
 

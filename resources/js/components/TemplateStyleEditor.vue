@@ -3,10 +3,13 @@ import { computed, ref, type CSSProperties } from 'vue';
 import {
     colorOptions,
     fontOptions,
+    systemFontOptions,
+    googleFontOptions,
     type ColorKey,
     type FontKey,
     type TemplateCustomization,
 } from '@/lib/templateCustomization';
+import '../../css/google-fonts.css';
 const model = defineModel<TemplateCustomization>({ default: () => ({}) });
 defineProps<{ templateName: string }>();
 const mode = ref<'light' | 'dark'>('light');
@@ -82,8 +85,9 @@ const lowContrast = computed(() => {
         <legend class="px-2 font-semibold">Customize {{ templateName }}</legend>
         <p class="text-sm leading-relaxed text-muted-foreground">
             Styles are saved separately for each template. Leave a setting on
-            default to keep its original design. System fonts depend on the
-            visitor’s device.
+            default to keep its original design. Google Fonts are hosted locally
+            and appear in the preview. System fonts depend on the visitor’s
+            device.
         </p>
         <div class="mt-5 grid gap-5 sm:grid-cols-3">
             <label class="grid gap-2 text-sm"
@@ -93,13 +97,24 @@ const lowContrast = computed(() => {
                     class="min-w-0 rounded-md border bg-background p-2.5"
                     @change="setFont('font', $event)"
                 >
-                    <option
-                        v-for="(font, key) in fontOptions"
-                        :key="key"
-                        :value="key"
-                    >
-                        {{ font.label }}
-                    </option>
+                    <optgroup label="Google Fonts">
+                        <option
+                            v-for="(font, key) in googleFontOptions"
+                            :key="key"
+                            :value="key"
+                        >
+                            {{ font.label }}
+                        </option>
+                    </optgroup>
+                    <optgroup label="Default & system fonts">
+                        <option
+                            v-for="(font, key) in systemFontOptions"
+                            :key="key"
+                            :value="key"
+                        >
+                            {{ font.label }}
+                        </option>
+                    </optgroup>
                 </select>
             </label>
             <label class="grid gap-2 text-sm"
@@ -109,13 +124,24 @@ const lowContrast = computed(() => {
                     class="min-w-0 rounded-md border bg-background p-2.5"
                     @change="setFont('heading_font', $event)"
                 >
-                    <option
-                        v-for="(font, key) in fontOptions"
-                        :key="key"
-                        :value="key"
-                    >
-                        {{ font.label }}
-                    </option>
+                    <optgroup label="Google Fonts">
+                        <option
+                            v-for="(font, key) in googleFontOptions"
+                            :key="key"
+                            :value="key"
+                        >
+                            {{ font.label }}
+                        </option>
+                    </optgroup>
+                    <optgroup label="Default & system fonts">
+                        <option
+                            v-for="(font, key) in systemFontOptions"
+                            :key="key"
+                            :value="key"
+                        >
+                            {{ font.label }}
+                        </option>
+                    </optgroup>
                 </select>
             </label>
             <label class="grid gap-2 text-sm"

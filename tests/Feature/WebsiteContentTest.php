@@ -183,6 +183,20 @@ class WebsiteContentTest extends TestCase
         $this->assertSame(1, WebsiteSetting::current()->version);
     }
 
+    public function test_all_google_fonts_can_be_saved_for_body_and_headings(): void
+    {
+        $this->actingAs($this->admin);
+        foreach (['poppins', 'roboto', 'open_sans', 'montserrat', 'nunito', 'dm_sans', 'raleway', 'lato', 'playfair_display', 'lora'] as $font) {
+            $this->put('/admin/website-settings', $this->settings([
+                'version' => WebsiteSetting::current()->version,
+                'template_customizations' => ['executive' => ['font' => $font, 'heading_font' => $font]],
+            ]))->assertSessionHasNoErrors();
+            $this->get('/products')->assertInertia(fn (Assert $view) => $view
+                ->where('website.template_customizations.executive.font', $font)
+                ->where('website.template_customizations.executive.heading_font', $font));
+        }
+    }
+
     public function test_home_template_preview_is_admin_only_and_does_not_publish(): void
     {
         $this->get('/?home_template=publication')->assertInertia(fn (Assert $view) => $view
