@@ -88,11 +88,14 @@ Sale times use Asia/Kuala_Lumpur. Archiving never deletes product records.
 
 ## Homepage design templates
 
-Open **Admin → Website → Website settings → Homepage design** to choose from twelve
+Open **Admin → Website → Website settings → Homepage design** to choose from thirteen
 formal, professional layouts: Executive, Corporate, Enterprise, Monochrome,
 Brand Standard, Institutional, Publication, Showroom, Curated, Commerce,
 Membership and Heritage. Each has its own hero composition, restrained palette
-and product presentation. The former twelve designs have been retired. The supplied
+and product presentation. The thirteenth choice, **Original**, restores the
+blue-to-white hero, tilted product photograph and soft rounded panels used before
+the template system. Published banners retain their original slider layout.
+The former twelve designs have been retired. The supplied
 square logo is included at `public/images/brand/go-csiti.webp` as the default
 brand image; administrator-uploaded logo and favicon overrides are preserved.
 The gallery includes visual previews. Use **Preview this design** to open the real homepage without

@@ -72,7 +72,11 @@ const sections = computed(() => {
             :content="design.intro"
     /></Head>
     <div class="home-design" :data-template="template">
-        <HomeBanner v-if="banners.length" :banners="banners" custom-layout>
+        <HomeBanner
+            v-if="banners.length && template === 'original'"
+            :banners="banners"
+        />
+        <HomeBanner v-else-if="banners.length" :banners="banners" custom-layout>
             <template #default="{ banner }"
                 ><HomeHero v-bind="heroProps" :banner="banner"
             /></template>
@@ -147,7 +151,7 @@ const sections = computed(() => {
             /></Link>
         </nav>
 
-        <section class="design-membership">
+        <section v-if="template !== 'original'" class="design-membership">
             <span class="membership-mark" aria-hidden="true">+</span>
             <div>
                 <h2>There’s more to being part of it.</h2>

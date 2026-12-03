@@ -109,20 +109,21 @@ class WebsiteContentTest extends TestCase
         $this->assertDatabaseCount('website_settings', 1);
     }
 
-    public function test_all_twelve_home_templates_can_be_saved_and_published(): void
+    public function test_all_thirteen_home_templates_can_be_saved_and_published(): void
     {
         $templates = config('home_templates');
-        $this->assertCount(12, $templates);
+        $this->assertCount(13, $templates);
         $this->assertSame('en', config('app.locale'));
         $this->assertSame('en', config('app.fallback_locale'));
         $this->assertSame('Executive', $templates['executive']['name']);
         $this->assertSame('Corporate', $templates['corporate']['name']);
         $this->assertSame('Brand Standard', $templates['brand']['name']);
         $this->assertSame('Heritage', $templates['heritage']['name']);
+        $this->assertSame('Original', $templates['original']['name']);
         $this->get('/')->assertInertia(fn (Assert $view) => $view
             ->where('website.home_template', 'executive')->where('previewTemplate', null));
         $this->actingAs($this->admin)->get('/admin/website-settings')
-            ->assertInertia(fn (Assert $view) => $view->has('homeTemplates', 12));
+            ->assertInertia(fn (Assert $view) => $view->has('homeTemplates', 13));
         foreach (array_keys($templates) as $template) {
             $version = WebsiteSetting::current()->version;
             $this->put('/admin/website-settings', $this->settings([

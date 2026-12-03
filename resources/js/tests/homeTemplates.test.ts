@@ -52,6 +52,23 @@ function mount(previewTemplate?: string, banners: unknown[] = []) {
     return root;
 }
 describe('home templates', () => {
+    it('restores the original hero and collection alongside the professional choices', () => {
+        const root = mount('original');
+        expect(Object.keys(homeDesigns)).toHaveLength(13);
+        expect(root.querySelector('.original-hero-inner')).not.toBeNull();
+        expect(root.querySelector('h1')?.textContent).toBe(
+            'Good things. Better together.',
+        );
+        expect(root.querySelector('.design-cta')?.textContent).toContain(
+            'Browse products',
+        );
+        expect(root.querySelector('.design-membership')).toBeNull();
+    });
+    it('keeps the original published banner slider', () => {
+        const root = mount('original', [{ id: 1 }]);
+        expect(root.textContent).toContain('Published banner');
+        expect(root.querySelector('.original-hero-inner')).toBeNull();
+    });
     it.each(Object.keys(homeDesigns))(
         'keeps published banner content inside the %s composition',
         (template) => {

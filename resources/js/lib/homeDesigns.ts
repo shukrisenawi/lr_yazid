@@ -11,6 +11,14 @@ export type HomeDesign = {
 };
 
 export const homeDesigns: Record<string, HomeDesign> = {
+    original: {
+        headline: 'Good things. Better together.',
+        intro: 'A place for thoughtfully selected products, meaningful experiences and a more personal connection.',
+        label: 'The original storefront',
+        featured: 'Selected for your everyday',
+        latest: 'New to the collection',
+        primaryLabel: 'Browse products',
+    },
     executive: {
         headline: 'Your everyday,\nwell considered.',
         intro: 'Discover our product collection and membership options in one straightforward shopping experience.',

@@ -11,6 +11,7 @@ import FloatingCart from '@/components/FloatingCart.vue';
 import { homeDesigns, resolveStorefrontTemplate } from '@/lib/homeDesigns';
 import '../../css/home-designs.css';
 import '../../css/storefront-commerce.css';
+import '../../css/original-storefront.css';
 const page = usePage();
 const isAdmin = computed(() => page.props.auth.user?.role === 'admin');
 const menuOpen = ref(false);

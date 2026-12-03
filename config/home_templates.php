@@ -13,4 +13,5 @@ return [
     'commerce' => ['name' => 'Commerce', 'description' => 'A search-led blue storefront with a compact feature image and clear shopping controls.'],
     'membership' => ['name' => 'Membership', 'description' => 'A formal plum membership introduction with a product panel and clear account links.'],
     'heritage' => ['name' => 'Heritage', 'description' => 'Deep green, a traditional centred title and a wide, carefully framed collection.'],
+    'original' => ['name' => 'Original', 'description' => 'The original storefront: a blue-to-white hero, gently tilted product photograph and soft, rounded shopping panels.'],
 ];

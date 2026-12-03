@@ -64,7 +64,24 @@ const photoCount = computed(() =>
         :data-composition="template"
         :aria-label="design.label"
     >
-        <template v-if="template === 'executive'">
+        <template v-if="template === 'original'">
+            <div class="original-hero-inner">
+                <div class="original-hero-copy">
+                    <p class="original-brand-label">
+                        <span aria-hidden="true"></span>{{ siteName }}
+                    </p>
+                    <HeroCopy v-bind="content" />
+                </div>
+                <div class="original-hero-art">
+                    <HeroImage
+                        v-bind="picture(0)"
+                        priority
+                        class="original-hero-product"
+                    />
+                </div>
+            </div>
+        </template>
+        <template v-else-if="template === 'executive'">
             <div class="executive-copy">
                 <span class="design-eyebrow">{{ siteName }}</span
                 ><HeroCopy v-bind="content" />
