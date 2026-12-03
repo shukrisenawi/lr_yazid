@@ -8,6 +8,10 @@ const props = defineProps<{
     addresses: Address[];
     checkoutKey: string;
     reservationMinutes: number;
+    reservationMode: 'minutes' | 'days' | 'date';
+    reservationDays: number | null;
+    reservationUntil: string | null;
+    reservationTimezone: string;
 }>();
 const form = useForm({
     checkout_key: props.checkoutKey,
@@ -99,8 +103,19 @@ const form = useForm({
                 >
                     <h2 class="font-semibold">Order confirmation</h2>
                     <p class="mt-2 text-muted-foreground">
-                        This creates an unpaid order valid for
-                        {{ reservationMinutes }} minutes.
+                        This creates an unpaid order valid
+                        <template v-if="reservationMode === 'date'">
+                            until {{ reservationUntil }} at 23:59:59 ({{
+                                reservationTimezone
+                            }}).
+                        </template>
+                        <template v-else-if="reservationMode === 'days'">
+                            for {{ reservationDays }}
+                            {{ reservationDays === 1 ? 'day' : 'days' }}.
+                        </template>
+                        <template v-else>
+                            for {{ reservationMinutes }} minutes.
+                        </template>
                         <template v-if="cart.requires_shipping"
                             >Physical stock is reserved during this
                             period.</template

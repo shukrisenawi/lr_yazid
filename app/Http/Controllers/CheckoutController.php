@@ -16,11 +16,17 @@ class CheckoutController extends Controller
 {
     public function index(Request $request, CartService $cart): Response
     {
+        $settings = CommerceSetting::current();
+
         return Inertia::render('public/Checkout', [
             'cart' => $cart->summary($request),
             'addresses' => $request->user()->addresses()->orderByDesc('is_default')->orderBy('id')->get(),
             'checkoutKey' => (string) Str::uuid(),
-            'reservationMinutes' => CommerceSetting::current()->reservation_minutes,
+            'reservationMinutes' => $settings->reservation_minutes,
+            'reservationMode' => $settings->reservation_mode ?? 'minutes',
+            'reservationDays' => $settings->reservation_days,
+            'reservationUntil' => $settings->reservation_until?->format('d M Y'),
+            'reservationTimezone' => config('app.timezone'),
         ]);
     }
 

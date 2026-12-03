@@ -239,6 +239,74 @@ class ShoppingTest extends TestCase
         $this->assertDatabaseCount('orders', 0);
     }
 
+    public function test_day_reservations_apply_to_new_orders_only_and_expire(): void
+    {
+        $this->freezeTime();
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+        $old = $this->checkout(User::factory()->create(), $this->product());
+        $oldExpiry = $old->expires_at->toDateTimeString();
+        $this->actingAs($admin)->put('/admin/shipping', [
+            'shipping_fee_sen' => 1000, 'shipping_enabled' => true,
+            'reservation_mode' => 'days', 'reservation_days' => 3,
+        ])->assertSessionHasNoErrors();
+        $order = $this->checkout(User::factory()->create(), $this->product());
+        $expected = now()->addDays(3)->toDateTimeString();
+        $this->assertSame($expected, $order->expires_at->toDateTimeString());
+        $this->assertSame($expected, $order->reservations()->firstOrFail()->expires_at->toDateTimeString());
+        $this->assertSame($oldExpiry, $old->fresh()->expires_at->toDateTimeString());
+        $this->travel(3)->days();
+        app(CheckoutService::class)->expire();
+        $this->assertSame('released', $order->reservations()->firstOrFail()->status);
+    }
+
+    public function test_date_reservations_end_at_local_end_of_day_and_block_expired_checkout(): void
+    {
+        $this->freezeTime();
+        $deadline = today()->addDays(4);
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+        $this->actingAs($admin)->put('/admin/shipping', [
+            'shipping_fee_sen' => 1000, 'shipping_enabled' => true,
+            'reservation_mode' => 'date', 'reservation_until' => $deadline->toDateString(),
+        ])->assertSessionHasNoErrors();
+        $user = User::factory()->create();
+        $order = $this->checkout($user, $this->product());
+        $this->assertSame($deadline->copy()->endOfDay()->toDateTimeString(), $order->expires_at->toDateTimeString());
+        $this->assertSame($order->expires_at->toDateTimeString(), $order->reservations()->firstOrFail()->expires_at->toDateTimeString());
+        $this->get('/checkout')->assertInertia(fn (Assert $page) => $page
+            ->where('reservationMode', 'date')->where('reservationUntil', $deadline->format('d M Y'))
+            ->where('reservationTimezone', 'Asia/Kuala_Lumpur'));
+        $this->travelTo($deadline->copy()->addDay());
+        $this->post('/cart/items', ['product_id' => $this->product()->id, 'quantity' => 1]);
+        $this->post('/checkout', [
+            'checkout_key' => (string) Str::uuid(), 'address_id' => $user->addresses()->firstOrFail()->id,
+        ])->assertSessionHasErrors('cart');
+        $this->assertDatabaseCount('orders', 1);
+        $this->assertDatabaseCount('cart_items', 1);
+    }
+
+    public function test_reservation_settings_validate_modes_days_and_dates(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => UserRole::Admin]));
+        $base = ['shipping_fee_sen' => 1000, 'shipping_enabled' => true];
+        foreach ([0, -1, 366, 1.5, null] as $days) {
+            $this->put('/admin/shipping', $base + ['reservation_mode' => 'days', 'reservation_days' => $days])
+                ->assertSessionHasErrors('reservation_days');
+        }
+        foreach ([today()->subDay()->toDateString(), 'not-a-date', null] as $date) {
+            $this->put('/admin/shipping', $base + ['reservation_mode' => 'date', 'reservation_until' => $date])
+                ->assertSessionHasErrors('reservation_until');
+        }
+        $this->put('/admin/shipping', $base + ['reservation_mode' => 'invalid'])->assertSessionHasErrors('reservation_mode');
+        $this->put('/admin/shipping', $base + ['reservation_mode' => 'date', 'reservation_until' => today()->toDateString()])
+            ->assertSessionHasNoErrors();
+        $this->put('/admin/shipping', $base + ['reservation_mode' => 'days', 'reservation_days' => 1])
+            ->assertSessionHasNoErrors();
+        $this->assertNull(CommerceSetting::current()->reservation_until);
+        $this->put('/admin/shipping', $base + ['reservation_minutes' => 30])->assertSessionHasNoErrors();
+        $this->assertSame('minutes', CommerceSetting::current()->reservation_mode);
+        $this->assertNull(CommerceSetting::current()->reservation_days);
+    }
+
     public function test_account_with_order_history_cannot_be_deleted(): void
     {
         $user = User::factory()->create();

@@ -30,6 +30,10 @@ class CheckoutService
                 throw ValidationException::withMessages(['cart' => __('shop.empty')]);
             }
             $settings = CommerceSetting::current();
+            $expiresAt = $settings->reservationExpiresAt();
+            if ($expiresAt->lte(now())) {
+                throw ValidationException::withMessages(['cart' => 'The stock reservation deadline has passed. Please contact the store before placing an order.']);
+            }
             $lines = [];
             $subtotal = 0;
             $requiresShipping = false;
@@ -78,7 +82,7 @@ class CheckoutService
                 'subtotal_sen' => $subtotal, 'shipping_fee_sen' => $shipping,
                 'total_sen' => $subtotal + $shipping, 'notes' => $notes,
                 'payment_status' => 'pending', 'fulfillment_status' => $requiresShipping ? 'new' : null,
-                'expires_at' => now()->addMinutes($settings->reservation_minutes),
+                'expires_at' => $expiresAt,
             ]);
             foreach ($lines as $line) {
                 $orderItem = $order->items()->create($line);

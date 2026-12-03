@@ -13,12 +13,21 @@ class ShippingSettingsController extends Controller
 {
     public function edit(): Response
     {
-        return Inertia::render('admin/Shipping', ['settings' => CommerceSetting::current()]);
+        $settings = CommerceSetting::current();
+
+        return Inertia::render('admin/Shipping', [
+            'settings' => [...$settings->toArray(), 'reservation_until' => $settings->reservation_until?->toDateString()],
+            'today' => today()->toDateString(),
+            'timezone' => config('app.timezone'),
+        ]);
     }
 
     public function update(ShippingSettingsRequest $request): RedirectResponse
     {
-        CommerceSetting::updateOrCreate(['id' => 1], $request->validated());
+        $data = $request->validated();
+        $data['reservation_days'] = $data['reservation_days'] ?? null;
+        $data['reservation_until'] = $data['reservation_until'] ?? null;
+        CommerceSetting::updateOrCreate(['id' => 1], $data);
         Inertia::flash('toast', ['type' => 'success', 'message' => __('shop.settings_saved')]);
 
         return back();
