@@ -6,6 +6,9 @@ import StorefrontCustomization from '@/components/StorefrontCustomization.vue';
 import {
     customizationCss,
     googleFontOptions,
+    googleFontFamily,
+    googleFontUrl,
+    fontStack,
     type FontKey,
     type TemplateCustomization,
 } from '@/lib/templateCustomization';
@@ -17,6 +20,29 @@ afterEach(() => {
     document.body.innerHTML = '';
 });
 describe('template customization CSS', () => {
+    it('accepts typed family names and safely encodes the Google embed URL', () => {
+        expect(googleFontFamily('google:Roboto  Slab ')).toBe('Roboto Slab');
+        expect(fontStack('google:Roboto Slab')).toBe(
+            '"Roboto Slab", sans-serif',
+        );
+        const url = new URL(googleFontUrl('Roboto Slab'));
+        expect(url.origin).toBe('https://fonts.googleapis.com');
+        expect(url.searchParams.get('family')).toBe('Roboto Slab');
+        expect(url.searchParams.get('display')).toBe('swap');
+        expect(
+            customizationCss('executive', { font: 'google:Roboto Slab' }),
+        ).toContain('--custom-body-font:"Roboto Slab", sans-serif');
+        for (const value of [
+            'google:',
+            'google:Roboto&family=Evil',
+            'google:</style>',
+            'google:https://evil.test',
+            `google:${'A'.repeat(101)}`,
+        ]) {
+            expect(googleFontFamily(value)).toBeNull();
+            expect(fontStack(value)).toBe('');
+        }
+    });
     it.each(Object.entries(googleFontOptions))(
         'supports Google Font %s on body and headings',
         (key, font) => {
@@ -92,6 +118,42 @@ describe('template customization CSS', () => {
     });
 });
 describe('template style editor', () => {
+    it('lets the admin type an unlisted Google Font name for body and headings', async () => {
+        const state = reactive<{ value: TemplateCustomization }>({ value: {} });
+        const root = document.createElement('div');
+        document.body.append(root);
+        app = createApp({
+            render: () =>
+                h(TemplateStyleEditor, {
+                    templateName: 'Executive',
+                    modelValue: state.value,
+                    'onUpdate:modelValue': (value: TemplateCustomization) => {
+                        state.value = value;
+                    },
+                }),
+        });
+        app.mount(root);
+        const selects = root.querySelectorAll('select');
+        for (const select of [selects[0], selects[1]]) {
+            select.value = 'google:';
+            select.dispatchEvent(new Event('change'));
+            await nextTick();
+        }
+        const inputs =
+            root.querySelectorAll<HTMLInputElement>('input[type=text]');
+        inputs[0].value = 'Roboto Slab';
+        inputs[0].dispatchEvent(new Event('input'));
+        await nextTick();
+        inputs[1].value = 'Oswald';
+        inputs[1].dispatchEvent(new Event('input'));
+        await nextTick();
+        expect(state.value.font).toBe('google:Roboto Slab');
+        expect(state.value.heading_font).toBe('google:Oswald');
+        expect(
+            (root.querySelector('[aria-label="Style preview"]') as HTMLElement)
+                .style.fontFamily,
+        ).toContain('Roboto Slab');
+    });
     it('groups Google Fonts separately and previews a selected font', async () => {
         const state = reactive<{ value: TemplateCustomization }>({ value: {} });
         const root = document.createElement('div');

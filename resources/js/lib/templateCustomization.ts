@@ -66,7 +66,27 @@ export const colorOptions = {
     },
     border: { label: 'Borders', variable: '--home-line', fallback: '#d6dee8' },
 } as const;
-export type FontKey = keyof typeof fontOptions;
+export type FontKey = keyof typeof fontOptions | `google:${string}`;
+
+/** Family names, never URLs, CSS declarations or axis/query syntax. */
+export function googleFontFamily(font: unknown): string | null {
+    if (typeof font !== 'string' || !font.startsWith('google:')) return null;
+    const name = font.slice(7).trim().replace(/ +/g, ' ');
+    return /^[\p{L}\p{N}][\p{L}\p{N} -]{0,99}$/u.test(name) ? name : null;
+}
+
+export function fontStack(font: unknown): string {
+    const family = googleFontFamily(font);
+    if (family) return `"${family}", sans-serif`;
+    return typeof font === 'string' && Object.hasOwn(fontOptions, font)
+        ? fontOptions[font as keyof typeof fontOptions].stack
+        : '';
+}
+
+export function googleFontUrl(family: string): string {
+    const query = new URLSearchParams({ family, display: 'swap' });
+    return `https://fonts.googleapis.com/css2?${query}`;
+}
 export type ColorKey = keyof typeof colorOptions;
 export type ThemeColors = Partial<Record<ColorKey, string | null>>;
 export type TemplateCustomization = {
@@ -91,11 +111,8 @@ export function customizationCss(
         ['font', '--custom-body-font'],
         ['heading_font', '--home-heading-font'],
     ] as const) {
-        const font = value[key];
-        if (font && Object.hasOwn(fontOptions, font) && fontOptions[font].stack)
-            declarations.push(
-                `${property}:${fontOptions[font].stack}!important`,
-            );
+        const stack = fontStack(value[key]);
+        if (stack) declarations.push(`${property}:${stack}!important`);
     }
     if (
         typeof value.radius === 'number' &&

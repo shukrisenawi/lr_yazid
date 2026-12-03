@@ -134,6 +134,16 @@ Instrument Sans and device font options remain available. Google Fonts are
 self-hosted as WOFF2 Latin subsets under `resources/fonts/google/`, with their OFL
 licenses and `font-display: swap`. Only used fonts are downloaded; visitors
 make no remote font requests to Google.
+For a family outside the presets, choose **Type a Google Font…** in either font
+selector and type its exact name (for example, `Roboto Slab` or `Oswald`).
+The editor automatically embeds it after a short typing pause and reports loading
+success or failure. **Save changes** stores the choice per template for the
+entire shopping flow. Typed families are loaded from Google Fonts via a generated
+CSS2 stylesheet (`display=swap`), require an internet connection, and make requests
+to Google; no API key or manual embed code is needed. A system fallback is used
+if the name is unavailable or the network blocks Google. The default regular
+style is requested for broad family compatibility; browsers match/synthesize
+other weights. Preset fonts remain self-hosted.
 Custom CSS and font URLs are not accepted. Banner-specific backgrounds continue
 to use the existing banner editor.
 

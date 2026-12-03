@@ -2,13 +2,14 @@
 import { computed, ref, type CSSProperties } from 'vue';
 import {
     colorOptions,
-    fontOptions,
+    fontStack,
     systemFontOptions,
     googleFontOptions,
     type ColorKey,
     type FontKey,
     type TemplateCustomization,
 } from '@/lib/templateCustomization';
+import GoogleFontEmbed from './GoogleFontEmbed.vue';
 import '../../css/google-fonts.css';
 const model = defineModel<TemplateCustomization>({ default: () => ({}) });
 defineProps<{ templateName: string }>();
@@ -19,6 +20,10 @@ function setFont(field: 'font' | 'heading_font', event: Event) {
         ...model.value,
         [field]: (event.target as HTMLSelectElement).value as FontKey,
     };
+}
+function setGoogleFont(field: 'font' | 'heading_font', event: Event) {
+    const name = (event.target as HTMLInputElement).value.trimStart();
+    model.value = { ...model.value, [field]: `google:${name}` };
 }
 function setColor(key: ColorKey, value: string | null) {
     model.value = {
@@ -41,7 +46,7 @@ const sampleStyle = computed<CSSProperties>(() => ({
     borderColor:
         colors.value.border ?? (mode.value === 'dark' ? '#4a5d70' : '#d6dee8'),
     borderRadius: `${model.value.radius ?? 4}px`,
-    fontFamily: fontOptions[model.value.font ?? 'default']?.stack || 'inherit',
+    fontFamily: fontStack(model.value.font) || 'inherit',
 }));
 const sampleAccent = computed(
     () =>
@@ -85,18 +90,22 @@ const lowContrast = computed(() => {
         <legend class="px-2 font-semibold">Customize {{ templateName }}</legend>
         <p class="text-sm leading-relaxed text-muted-foreground">
             Styles are saved separately for each template. Leave a setting on
-            default to keep its original design. Google Fonts are hosted locally
-            and appear in the preview. System fonts depend on the visitor’s
-            device.
+            default to keep its original design. Choose a preset or select “Type
+            a Google Font…” to enter any Google Font family name.
         </p>
         <div class="mt-5 grid gap-5 sm:grid-cols-3">
             <label class="grid gap-2 text-sm"
                 >Body font
                 <select
-                    :value="model.font ?? 'default'"
+                    :value="
+                        model.font?.startsWith('google:')
+                            ? 'google:'
+                            : (model.font ?? 'default')
+                    "
                     class="min-w-0 rounded-md border bg-background p-2.5"
                     @change="setFont('font', $event)"
                 >
+                    <option value="google:">Type a Google Font…</option>
                     <optgroup label="Google Fonts">
                         <option
                             v-for="(font, key) in googleFontOptions"
@@ -120,10 +129,15 @@ const lowContrast = computed(() => {
             <label class="grid gap-2 text-sm"
                 >Heading font
                 <select
-                    :value="model.heading_font ?? 'default'"
+                    :value="
+                        model.heading_font?.startsWith('google:')
+                            ? 'google:'
+                            : (model.heading_font ?? 'default')
+                    "
                     class="min-w-0 rounded-md border bg-background p-2.5"
                     @change="setFont('heading_font', $event)"
                 >
+                    <option value="google:">Type a Google Font…</option>
                     <optgroup label="Google Fonts">
                         <option
                             v-for="(font, key) in googleFontOptions"
@@ -162,6 +176,63 @@ const lowContrast = computed(() => {
                 </select>
             </label>
         </div>
+        <div
+            v-if="
+                model.font?.startsWith('google:') ||
+                model.heading_font?.startsWith('google:')
+            "
+            class="mt-4 grid gap-4 sm:grid-cols-2"
+        >
+            <label
+                v-if="model.font?.startsWith('google:')"
+                class="grid gap-2 text-sm"
+                >Google Font name (body)
+                <input
+                    :value="model.font.slice(7)"
+                    type="text"
+                    maxlength="100"
+                    required
+                    list="google-font-family-suggestions"
+                    placeholder="e.g. Roboto Slab"
+                    class="min-w-0 rounded-md border bg-background p-2.5"
+                    @input="setGoogleFont('font', $event)"
+                />
+            </label>
+            <label
+                v-if="model.heading_font?.startsWith('google:')"
+                class="grid gap-2 text-sm"
+                >Google Font name (heading)
+                <input
+                    :value="model.heading_font.slice(7)"
+                    type="text"
+                    maxlength="100"
+                    required
+                    list="google-font-family-suggestions"
+                    placeholder="e.g. Oswald"
+                    class="min-w-0 rounded-md border bg-background p-2.5"
+                    @input="setGoogleFont('heading_font', $event)"
+                />
+            </label>
+            <datalist id="google-font-family-suggestions">
+                <option
+                    v-for="font in googleFontOptions"
+                    :key="font.label"
+                    :value="font.label"
+                />
+            </datalist>
+            <p
+                class="text-xs leading-relaxed text-muted-foreground sm:col-span-2"
+            >
+                Enter the exact family name, not a URL or embed code. Typed
+                fonts are embedded from Google and need an internet connection;
+                presets remain locally hosted. The preview updates
+                automatically. Save changes to use the font on your website.
+            </p>
+        </div>
+        <GoogleFontEmbed
+            :fonts="[model.font, model.heading_font]"
+            show-status
+        />
         <div class="mt-6 flex flex-wrap items-center gap-4">
             <label class="flex items-center gap-3 text-sm"
                 >Color mode
@@ -232,9 +303,7 @@ const lowContrast = computed(() => {
             <h2
                 class="mt-3 text-2xl font-semibold"
                 :style="{
-                    fontFamily:
-                        fontOptions[model.heading_font ?? 'default']?.stack ||
-                        'inherit',
+                    fontFamily: fontStack(model.heading_font) || 'inherit',
                 }"
             >
                 Your collection

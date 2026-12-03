@@ -168,6 +168,10 @@ class WebsiteContentTest extends TestCase
         foreach ([
             ['unknown' => ['radius' => 12]],
             ['executive' => ['font' => 'url(https://example.com/font)']],
+            ['executive' => ['font' => 'google:']],
+            ['executive' => ['font' => 'google:Roboto&family=Bad']],
+            ['executive' => ['heading_font' => 'google:</style><script>evil</script>']],
+            ['executive' => ['font' => 'google:'.str_repeat('A', 101)]],
             ['executive' => ['radius' => 99]],
             ['executive' => ['radius' => -1]],
             ['executive' => ['light' => ['text' => '#ffffff;display:none']]],
@@ -195,6 +199,21 @@ class WebsiteContentTest extends TestCase
                 ->where('website.template_customizations.executive.font', $font)
                 ->where('website.template_customizations.executive.heading_font', $font));
         }
+    }
+
+    public function test_typed_google_fonts_are_saved_and_shared_without_affecting_other_template_styles(): void
+    {
+        $styles = [
+            'executive' => ['font' => 'google:Roboto Slab', 'heading_font' => 'google:Oswald', 'radius' => 16],
+            'original' => ['font' => 'poppins', 'light' => ['accent' => '#123456']],
+        ];
+        $this->actingAs($this->admin)->post('/admin/website-settings', $this->settings([
+            '_method' => 'put', 'template_customizations' => json_encode($styles),
+        ]))->assertSessionHasNoErrors();
+        $this->assertSame($styles, WebsiteSetting::current()->template_customizations);
+        $this->get('/products')->assertInertia(fn (Assert $view) => $view->where('website.template_customizations', $styles));
+        $this->get('/?home_template=original')->assertInertia(fn (Assert $view) => $view
+            ->where('previewTemplate', 'original')->where('website.template_customizations', $styles));
     }
 
     public function test_home_template_preview_is_admin_only_and_does_not_publish(): void

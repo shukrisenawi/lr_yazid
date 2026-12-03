@@ -34,14 +34,19 @@ class WebsiteSettingRequest extends FormRequest
     {
         $fonts = ['default', 'instrument', 'arial', 'verdana', 'trebuchet', 'georgia', 'times', 'mono',
             'poppins', 'roboto', 'open_sans', 'montserrat', 'nunito', 'dm_sans', 'raleway', 'lato', 'playfair_display', 'lora'];
+        $fontRule = function (string $attribute, mixed $value, Closure $fail) use ($fonts): void {
+            if (! in_array($value, $fonts, true) && (! is_string($value) || ! preg_match('/\Agoogle:[\p{L}\p{N}][\p{L}\p{N} -]{0,99}\z/u', $value))) {
+                $fail('Choose an available font or enter a valid Google Font family name.');
+            }
+        };
 
         return [
             'website_name' => ['required', 'string', 'max:80'],
             'home_template' => ['sometimes', 'required', Rule::in(array_keys(config('home_templates')))],
             'template_customizations' => ['sometimes', 'array:'.implode(',', array_keys(config('home_templates'))), 'max:'.count(config('home_templates'))],
             'template_customizations.*' => ['array:font,heading_font,radius,light,dark'],
-            'template_customizations.*.font' => ['nullable', 'string', Rule::in($fonts)],
-            'template_customizations.*.heading_font' => ['nullable', 'string', Rule::in($fonts)],
+            'template_customizations.*.font' => ['nullable', 'string', 'max:107', $fontRule],
+            'template_customizations.*.heading_font' => ['nullable', 'string', 'max:107', $fontRule],
             'template_customizations.*.radius' => ['nullable', 'integer', 'min:0', 'max:32'],
             'template_customizations.*.light' => ['array:background,text,muted,accent,accent_text,panel,border'],
             'template_customizations.*.dark' => ['array:background,text,muted,accent,accent_text,panel,border'],
