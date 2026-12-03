@@ -128,10 +128,59 @@ class WebsiteContentTest extends TestCase
             $version = WebsiteSetting::current()->version;
             $this->put('/admin/website-settings', $this->settings([
                 'home_template' => $template, 'version' => $version,
+                'template_customizations' => [$template => ['font' => 'arial', 'radius' => 8, 'light' => ['accent' => '#123456']]],
             ]))->assertSessionHasNoErrors();
             $this->assertSame($template, WebsiteSetting::current()->home_template);
             $this->get('/')->assertInertia(fn (Assert $view) => $view->where('website.home_template', $template));
+            $this->assertSame('arial', WebsiteSetting::current()->template_customizations[$template]['font']);
         }
+    }
+
+    public function test_template_styles_are_independent_and_shared_across_shopping_pages(): void
+    {
+        $styles = [
+            'executive' => ['font' => 'arial', 'heading_font' => 'georgia', 'radius' => 24,
+                'light' => ['background' => '#f0f4ff', 'text' => '#123456', 'accent' => '#234567'],
+                'dark' => ['background' => '#142334', 'text' => '#eef4ff']],
+            'original' => ['font' => 'verdana', 'radius' => 0, 'light' => ['border' => '#123456']],
+        ];
+        $this->actingAs($this->admin)->post('/admin/website-settings', $this->settings([
+            '_method' => 'put', 'template_customizations' => json_encode($styles),
+        ]))->assertSessionHasNoErrors();
+        $this->assertSame($styles, WebsiteSetting::current()->template_customizations);
+        $this->get('/products')->assertInertia(fn (Assert $view) => $view
+            ->where('website.template_customizations', $styles));
+        $this->get('/?home_template=original')->assertInertia(fn (Assert $view) => $view
+            ->where('previewTemplate', 'original')->where('website.template_customizations', $styles));
+
+        // Existing clients can omit styles without losing previous customizations.
+        $this->put('/admin/website-settings', $this->settings(['version' => 2, 'home_template' => 'corporate']))
+            ->assertSessionHasNoErrors();
+        $this->assertSame($styles, WebsiteSetting::current()->template_customizations);
+        $this->put('/admin/website-settings', $this->settings(['version' => 3, 'template_customizations' => '{}']))
+            ->assertSessionHasNoErrors();
+        $this->assertSame([], WebsiteSetting::current()->template_customizations);
+    }
+
+    public function test_template_customization_rejects_css_injection_unknown_keys_and_invalid_values(): void
+    {
+        $this->actingAs($this->admin);
+        foreach ([
+            ['unknown' => ['radius' => 12]],
+            ['executive' => ['font' => 'url(https://example.com/font)']],
+            ['executive' => ['radius' => 99]],
+            ['executive' => ['radius' => -1]],
+            ['executive' => ['light' => ['text' => '#ffffff;display:none']]],
+            ['executive' => ['dark' => ['background' => 'url(evil)']]],
+            ['executive' => ['light' => ['custom_css' => '#123456']]],
+            ['executive' => ['stylesheet' => 'body{display:none}']],
+            'invalid JSON',
+        ] as $styles) {
+            $response = $this->put('/admin/website-settings', $this->settings(['template_customizations' => $styles]));
+            $response->assertSessionHasErrors();
+        }
+        $this->assertNull(WebsiteSetting::current()->template_customizations);
+        $this->assertSame(1, WebsiteSetting::current()->version);
     }
 
     public function test_home_template_preview_is_admin_only_and_does_not_publish(): void
@@ -159,11 +208,13 @@ class WebsiteContentTest extends TestCase
             ->assertSessionHasNoErrors();
         $settings = WebsiteSetting::current();
         foreach (array_keys(config('home_templates')) as $template) {
-            $settings->update(['home_template' => $template]);
+            $settings->update(['home_template' => $template,
+                'template_customizations' => [$template => ['radius' => 24, 'font' => 'georgia']]]);
             foreach (['/' => 'public/Home', '/products' => 'public/Products',
                 '/products/theme-test-product' => 'public/Product', '/cart' => 'public/Cart'] as $url => $component) {
                 $this->get($url)->assertInertia(fn (Assert $view) => $view
-                    ->component($component)->where('website.home_template', $template));
+                    ->component($component)->where('website.home_template', $template)
+                    ->where('website.template_customizations.'.$template.'.radius', 24));
             }
         }
     }

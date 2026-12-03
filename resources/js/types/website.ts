@@ -1,4 +1,5 @@
 export type Website = {
+    template_customizations?: import('@/lib/templateCustomization').TemplateCustomizations;
     home_template: string;
     website_name: string;
     logo_url: string | null;

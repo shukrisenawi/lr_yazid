@@ -11,7 +11,7 @@ class WebsiteSetting extends Model
 
     protected function casts(): array
     {
-        return ['social_links' => 'array', 'version' => 'integer'];
+        return ['social_links' => 'array', 'template_customizations' => 'array', 'version' => 'integer'];
     }
 
     public static function current(): self
@@ -40,6 +40,7 @@ class WebsiteSetting extends Model
             'address' => $settings?->address,
             'footer_information' => $settings->footer_information ?? __('interface.footer'),
             'social_links' => $settings->social_links ?? [],
+            'template_customizations' => $settings->template_customizations ?? [],
         ];
     }
 }

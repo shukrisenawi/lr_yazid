@@ -113,6 +113,20 @@ design. Saving website settings also ends preview mode. Preview never changes
 the published setting or other visitors' designs.
 Run migrations when deploying this feature.
 
+### Per-template styles
+
+Select a design, then use **Customize [template name]** to choose body and heading
+fonts, corner radius (square to 32 px), and colors for the page, text, secondary
+text, buttons, button labels, panels and borders. Light and dark colors are saved
+independently. Each design keeps its own settings when switching templates.
+The style sample updates immediately; **Save changes** publishes the settings.
+Full-page preview links show saved styles. Individual colors and the selected
+template can be reset to defaults. Low-contrast color pairs show a warning.
+Shopping pages and admin previews use the same styles; admin screens stay unchanged.
+Fonts use the bundled Instrument Sans or device fonts, with no remote font requests.
+Custom CSS and font URLs are not accepted. Banner-specific backgrounds continue
+to use the existing banner editor.
+
 ## Verification
 
 ```sh

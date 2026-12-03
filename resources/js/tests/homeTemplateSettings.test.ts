@@ -27,6 +27,9 @@ vi.mock('@inertiajs/vue3', async () => {
                 errors: {},
                 processing: false,
                 post: calls.post,
+                transform() {
+                    return this;
+                },
             }),
     };
 });
@@ -64,6 +67,24 @@ function mount() {
     return root;
 }
 describe('homepage design gallery', () => {
+    it('keeps unsaved styles separate when switching templates', async () => {
+        const root = mount();
+        const font = root.querySelector('select')!;
+        font.value = 'georgia';
+        font.dispatchEvent(new Event('change'));
+        await nextTick();
+        root.querySelector<HTMLInputElement>(
+            'input[value="corporate"]',
+        )!.click();
+        await nextTick();
+        expect(root.querySelector('select')?.value).toBe('default');
+        root.querySelector<HTMLInputElement>(
+            'input[value="executive"]',
+        )!.click();
+        await nextTick();
+        expect(root.querySelector('select')?.value).toBe('georgia');
+        expect(calls.post).not.toHaveBeenCalled();
+    });
     it('shows thirteen visual choices and English instructions', () => {
         const root = mount();
         expect(

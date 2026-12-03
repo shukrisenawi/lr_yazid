@@ -13,6 +13,15 @@ class WebsiteSettingRequest extends FormRequest
     {
         // Multipart FormData omits empty arrays.
         $this->mergeIfMissing(['social_links' => []]);
+        // Encode the map as JSON in multipart forms so an empty map resets it
+        // instead of being omitted by FormData. Ordinary JSON requests also work.
+        $customizations = $this->input('template_customizations');
+        if (is_string($customizations) && strlen($customizations) <= 32000) {
+            $decoded = json_decode($customizations, true);
+            if (is_array($decoded)) {
+                $this->merge(['template_customizations' => $decoded]);
+            }
+        }
     }
 
     public function authorize(): bool
@@ -26,6 +35,15 @@ class WebsiteSettingRequest extends FormRequest
         return [
             'website_name' => ['required', 'string', 'max:80'],
             'home_template' => ['sometimes', 'required', Rule::in(array_keys(config('home_templates')))],
+            'template_customizations' => ['sometimes', 'array:'.implode(',', array_keys(config('home_templates'))), 'max:'.count(config('home_templates'))],
+            'template_customizations.*' => ['array:font,heading_font,radius,light,dark'],
+            'template_customizations.*.font' => ['nullable', 'string', Rule::in(['default', 'instrument', 'arial', 'verdana', 'trebuchet', 'georgia', 'times', 'mono'])],
+            'template_customizations.*.heading_font' => ['nullable', 'string', Rule::in(['default', 'instrument', 'arial', 'verdana', 'trebuchet', 'georgia', 'times', 'mono'])],
+            'template_customizations.*.radius' => ['nullable', 'integer', 'min:0', 'max:32'],
+            'template_customizations.*.light' => ['array:background,text,muted,accent,accent_text,panel,border'],
+            'template_customizations.*.dark' => ['array:background,text,muted,accent,accent_text,panel,border'],
+            'template_customizations.*.light.*' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'template_customizations.*.dark.*' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'contact_email' => ['nullable', 'email', 'max:254'],
             'contact_phone' => ['nullable', 'string', 'max:40', 'regex:/^[+0-9() .-]+$/'],
             'address' => ['nullable', 'string', 'max:1000'],

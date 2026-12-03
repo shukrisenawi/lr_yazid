@@ -25,7 +25,7 @@ class WebsiteContentService
             return DB::transaction(function () use ($admin, $data, &$paths) {
                 $settings = WebsiteSetting::whereKey(1)->lockForUpdate()->firstOrFail();
                 $this->checkVersion($settings, $data['version']);
-                $settings->fill(Arr::only($data, ['website_name', 'home_template', 'contact_email', 'contact_phone', 'address', 'footer_information', 'social_links']));
+                $settings->fill(Arr::only($data, ['website_name', 'home_template', 'contact_email', 'contact_phone', 'address', 'footer_information', 'social_links', 'template_customizations']));
                 foreach (['logo', 'favicon'] as $field) {
                     if ($data['remove_'.$field]) {
                         $settings->{$field.'_path'} = null;

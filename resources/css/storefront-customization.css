@@ -1,0 +1,40 @@
+/* Optional overrides are loaded last, leaving uncustomized designs unchanged. */
+.storefront[data-custom-font] {
+    font-family: var(--custom-body-font);
+}
+.storefront[data-custom-heading-font] :is(h1, h2, h3) {
+    font-family: var(--home-heading-font) !important;
+}
+.storefront[data-custom-radius]
+    :is(
+        .design-products article,
+        .design-products article > a > div,
+        .design-image,
+        .product-stage,
+        .product-gallery,
+        .product-gallery > img,
+        .cart-summary,
+        .cart-empty,
+        .shop-filters,
+        .design-cta,
+        .store-primary-action,
+        .design-products button,
+        .product-summary button,
+        .cart-group button,
+        .professional-search,
+        .professional-search > div,
+        .professional-search button,
+        .design-membership,
+        .design-benefits,
+        .enterprise-directory,
+        .enterprise-feature,
+        .executive-visual,
+        .showroom-stage,
+        .membership-panel,
+        .commerce-panel,
+        input,
+        select,
+        textarea
+    ) {
+    border-radius: var(--home-radius) !important;
+}

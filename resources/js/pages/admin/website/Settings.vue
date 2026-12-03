@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { ArrowUpRight } from '@lucide/vue';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import ImageUpload from '@/components/ImageUpload.vue';
+import TemplateStyleEditor from '@/components/TemplateStyleEditor.vue';
+import type { TemplateCustomizations } from '@/lib/templateCustomization';
 import { websiteCopy as copy } from '@/lib/websiteCopy';
 import { paymentSettingsCopy } from '@/lib/paymentSettingsCopy';
 import type { Website } from '@/types/website';
@@ -16,6 +18,9 @@ const form = useForm({
     _method: 'put',
     website_name: props.settings.website_name,
     home_template: props.settings.home_template ?? 'executive',
+    template_customizations: JSON.parse(
+        JSON.stringify(props.settings.template_customizations ?? {}),
+    ) as TemplateCustomizations,
     contact_email: props.settings.contact_email ?? '',
     contact_phone: props.settings.contact_phone ?? '',
     address: props.settings.address ?? '',
@@ -27,11 +32,28 @@ const form = useForm({
     remove_favicon: false,
     version: props.settings.version,
 });
+const selectedCustomization = computed({
+    get: () => form.template_customizations[form.home_template] ?? {},
+    set: (value) => {
+        form.template_customizations = {
+            ...form.template_customizations,
+            [form.home_template]: value,
+        };
+    },
+});
+const customizationErrors = computed(() =>
+    Object.entries(form.errors)
+        .filter(([key]) => key.startsWith('template_customizations'))
+        .map(([, message]) => message),
+);
 function upload(event: Event, field: 'logo' | 'favicon') {
     form[field] = (event.target as HTMLInputElement).files?.[0] ?? null;
 }
 function save() {
-    form.post('/admin/website-settings', {
+    form.transform((data) => ({
+        ...data,
+        template_customizations: JSON.stringify(data.template_customizations),
+    })).post('/admin/website-settings', {
         forceFormData: true,
         preserveScroll: true,
         onSuccess: () => {
@@ -123,12 +145,28 @@ function save() {
                             target="_blank"
                             rel="noopener"
                             class="mt-auto flex items-center justify-between border-t px-4 py-3 text-xs font-medium hover:bg-muted"
-                            :aria-label="`Preview ${template.name}`"
+                            :aria-label="`Preview this design: ${template.name}`"
                             >Preview this design
                             <ArrowUpRight :size="15" aria-hidden="true"
                         /></a>
                     </div>
                 </div>
+                <TemplateStyleEditor
+                    :key="form.home_template"
+                    v-model="selectedCustomization"
+                    :template-name="
+                        homeTemplates[form.home_template]?.name ??
+                        form.home_template
+                    "
+                />
+                <p
+                    v-for="(message, index) in customizationErrors"
+                    :key="index"
+                    role="alert"
+                    class="mt-3 text-sm text-red-700 dark:text-red-400"
+                >
+                    {{ message }}
+                </p>
                 <div class="mt-5 flex flex-wrap items-center gap-4">
                     <a
                         :href="`/?home_template=${form.home_template}`"

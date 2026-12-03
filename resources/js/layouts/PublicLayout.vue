@@ -8,10 +8,12 @@ import { websiteCopy } from '@/lib/websiteCopy';
 import WebsiteHead from '@/components/WebsiteHead.vue';
 import BrandLogo from '@/components/BrandLogo.vue';
 import FloatingCart from '@/components/FloatingCart.vue';
+import StorefrontCustomization from '@/components/StorefrontCustomization.vue';
 import { homeDesigns, resolveStorefrontTemplate } from '@/lib/homeDesigns';
 import '../../css/home-designs.css';
 import '../../css/storefront-commerce.css';
 import '../../css/original-storefront.css';
+import '../../css/storefront-customization.css';
 const page = usePage();
 const isAdmin = computed(() => page.props.auth.user?.role === 'admin');
 const menuOpen = ref(false);
@@ -23,14 +25,35 @@ const homeTemplate = computed(() =>
         page.props.previewTemplate,
     ),
 );
+const customization = computed(() =>
+    homeTemplate.value
+        ? page.props.website.template_customizations?.[homeTemplate.value]
+        : undefined,
+);
 </script>
 
 <template>
     <WebsiteHead />
+    <StorefrontCustomization
+        :template="homeTemplate"
+        :customization="customization"
+    />
     <div
         class="storefront min-h-dvh bg-background text-foreground"
         :data-home-template="homeTemplate"
         :data-template="homeTemplate"
+        :data-custom-font="
+            customization?.font && customization.font !== 'default'
+                ? ''
+                : undefined
+        "
+        :data-custom-heading-font="
+            customization?.heading_font &&
+            customization.heading_font !== 'default'
+                ? ''
+                : undefined
+        "
+        :data-custom-radius="customization?.radius != null ? '' : undefined"
     >
         <header class="storefront-header border-b border-border bg-card">
             <nav
