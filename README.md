@@ -88,7 +88,7 @@ Sale times use Asia/Kuala_Lumpur. Archiving never deletes product records.
 
 ## Homepage design templates
 
-Open **Admin → Website → Website settings → Homepage design** to choose from thirteen
+Open **Admin → Website → Website settings → Design templates → Homepage design** to choose from thirteen
 formal, professional layouts: Executive, Corporate, Enterprise, Monochrome,
 Brand Standard, Institutional, Publication, Showroom, Curated, Commerce,
 Membership and Heritage. Each has its own hero composition, restrained palette
@@ -112,6 +112,10 @@ reloads. The preview banner remains visible; **Exit preview** restores the live
 design. Saving website settings also ends preview mode. Preview never changes
 the published setting or other visitors' designs.
 Run migrations when deploying this feature.
+Website settings opens on **Branding & contact** (name, logo, favicon, contact
+details and social links). The separate **Design templates** tab contains the
+gallery and style controls. Switching tabs preserves drafts; **Save changes**
+saves both tabs together. Validation errors reveal the relevant tab.
 
 ### Per-template styles
 
