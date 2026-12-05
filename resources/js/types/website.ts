@@ -13,6 +13,8 @@ export type Website = {
 export type Banner = {
     media_type?: 'image' | 'youtube';
     youtube_url?: string | null;
+    youtube_autoplay?: boolean;
+    youtube_sound?: boolean;
     background_theme?:
         | 'blue-white'
         | 'custom'

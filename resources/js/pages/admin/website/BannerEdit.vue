@@ -17,6 +17,8 @@ const form = useForm({
     image: null as File | null,
     media_type: props.banner?.media_type ?? 'image',
     youtube_url: props.banner?.youtube_url ?? '',
+    youtube_autoplay: props.banner?.youtube_autoplay ?? true,
+    youtube_sound: props.banner?.youtube_sound ?? true,
     image_alt: props.banner?.image_alt ?? '',
     link_label: props.banner?.link_label ?? '',
     link_path: props.banner?.link_path ?? '',
@@ -170,8 +172,22 @@ function save() {
             <label v-if="form.media_type === 'youtube'" class="grid gap-2 text-sm">
                 <span>Pautan video YouTube <span class="text-red-600" aria-hidden="true">*</span></span>
                 <input v-model="form.youtube_url" type="url" required maxlength="500" placeholder="https://www.youtube.com/watch?v=..." class="rounded-md border bg-transparent p-2.5" />
-                <span class="text-xs text-muted-foreground">Masukkan pautan YouTube, youtu.be atau Shorts. Video dimainkan secara automatik tanpa suara.</span>
+                <span class="text-xs text-muted-foreground">Masukkan pautan YouTube, youtu.be atau Shorts.</span>
             </label>
+            <fieldset v-if="form.media_type === 'youtube'" class="space-y-3 rounded-md border p-4">
+                <legend class="px-1 text-sm font-medium">Tetapan video YouTube</legend>
+                <label class="flex items-center gap-3 text-sm">
+                    <input v-model="form.youtube_autoplay" type="checkbox" class="size-4" />
+                    Autoplay (main secara automatik)
+                </label>
+                <label class="flex items-center gap-3 text-sm">
+                    <input v-model="form.youtube_sound" type="checkbox" class="size-4" />
+                    Bunyi suara (hidupkan audio)
+                </label>
+                <p class="text-xs text-muted-foreground">
+                    Autoplay dan bunyi aktif secara lalai. Pelayar mungkin menyekat autoplay dengan suara sehingga pengunjung berinteraksi dengan halaman.
+                </p>
+            </fieldset>
             <label v-if="form.media_type === 'image'" class="grid gap-2 text-sm"
                 ><span
                     >{{ copy.image }}

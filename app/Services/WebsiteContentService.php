@@ -59,6 +59,8 @@ class WebsiteContentService
                 }
                 $banner->fill(Arr::only($data, ['title', 'subtitle', 'background_theme', 'gradient_start', 'gradient_end', 'image_alt', 'link_label', 'link_path', 'status', 'position', 'starts_at', 'ends_at']));
                 $banner->media_type = $data['media_type'] ?? $banner->media_type ?? 'image';
+                $banner->youtube_autoplay = $data['youtube_autoplay'] ?? $banner->youtube_autoplay ?? true;
+                $banner->youtube_sound = $data['youtube_sound'] ?? $banner->youtube_sound ?? true;
                 $banner->youtube_url = $banner->media_type === 'youtube' ? ($data['youtube_url'] ?? null) : null;
                 if (! empty($data['image'])) {
                     $path = app(ProductImageService::class)->store($data['image'], 'banners');

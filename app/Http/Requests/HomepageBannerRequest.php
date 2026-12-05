@@ -21,6 +21,8 @@ class HomepageBannerRequest extends FormRequest
             'title' => ['required', 'string', 'max:100'],
             'subtitle' => ['nullable', 'string', 'max:200'],
             'media_type' => ['sometimes', 'required', Rule::in(['image', 'youtube'])],
+            'youtube_autoplay' => ['sometimes', 'required', 'boolean'],
+            'youtube_sound' => ['sometimes', 'required', 'boolean'],
             'youtube_url' => ['nullable', 'required_if:media_type,youtube', 'string', 'max:500', function ($attribute, $value, $fail) {
                 if (YouTube::videoId($value) === null) {
                     $fail('Sila masukkan pautan video YouTube yang sah.');

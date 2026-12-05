@@ -19,7 +19,8 @@ class HomepageBanner extends Model
 
     protected function casts(): array
     {
-        return ['starts_at' => 'immutable_datetime', 'ends_at' => 'immutable_datetime', 'version' => 'integer', 'position' => 'integer'];
+        return ['starts_at' => 'immutable_datetime', 'ends_at' => 'immutable_datetime', 'version' => 'integer', 'position' => 'integer',
+            'youtube_autoplay' => 'boolean', 'youtube_sound' => 'boolean'];
     }
 
     /** @return list<array<string, mixed>> */
@@ -37,7 +38,7 @@ class HomepageBanner extends Model
                 ...$banner->only(['id', 'title', 'subtitle', 'image_alt', 'link_label', 'link_path', 'background_theme', 'gradient_start', 'gradient_end']),
                 'media_type' => $banner->media_type,
                 'youtube_embed_url' => $banner->media_type === 'youtube' && ($id = YouTube::videoId($banner->youtube_url))
-                    ? 'https://www.youtube-nocookie.com/embed/'.$id.'?autoplay=1&mute=1&playsinline=1' : null,
+                    ? 'https://www.youtube-nocookie.com/embed/'.$id.'?autoplay='.(int) $banner->youtube_autoplay.'&mute='.(int) (! $banner->youtube_sound).'&playsinline=1' : null,
                 'image_url' => $banner->image_path ? Storage::disk('public')->url($banner->image_path) : null,
             ])->all());
     }

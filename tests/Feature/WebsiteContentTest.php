@@ -63,9 +63,29 @@ class WebsiteContentTest extends TestCase
         $this->get('/')->assertInertia(fn (Assert $view) => $view
             ->where('banners.0.media_type', 'youtube')
             ->where('banners.0.image_url', null)
-            ->where('banners.0.youtube_embed_url', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&mute=1&playsinline=1'));
+            ->where('banners.0.youtube_embed_url', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&mute=0&playsinline=1'));
         $this->put("/admin/banners/$banner->id", $this->banner(['media_type' => 'image', 'status' => 'published', 'version' => 1]))
             ->assertSessionHasErrors('image');
+    }
+
+    public function test_youtube_playback_options_default_on_and_can_be_changed_independently(): void
+    {
+        $banner = $this->createBanner(['media_type' => 'youtube', 'youtube_url' => 'https://youtu.be/dQw4w9WgXcQ', 'status' => 'published']);
+        $this->assertTrue($banner->youtube_autoplay);
+        $this->assertTrue($banner->youtube_sound);
+        foreach ([[false, false], [false, true], [true, false], [true, true]] as [$autoplay, $sound]) {
+            $this->put("/admin/banners/$banner->id", $this->banner([
+                'media_type' => 'youtube', 'youtube_url' => $banner->youtube_url, 'status' => 'published',
+                'youtube_autoplay' => $autoplay, 'youtube_sound' => $sound, 'version' => $banner->fresh()->version,
+            ]))->assertSessionHasNoErrors();
+            $this->assertSame($autoplay, $banner->fresh()->youtube_autoplay);
+            $this->assertSame($sound, $banner->fresh()->youtube_sound);
+            $this->get('/')->assertInertia(fn (Assert $view) => $view->where('banners.0.youtube_embed_url',
+                'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay='.(int) $autoplay.'&mute='.(int) (! $sound).'&playsinline=1'));
+        }
+        $this->put("/admin/banners/$banner->id", $this->banner([
+            'youtube_autoplay' => 'invalid', 'youtube_sound' => 'invalid', 'version' => $banner->fresh()->version,
+        ]))->assertSessionHasErrors(['youtube_autoplay', 'youtube_sound']);
     }
 
     public function test_youtube_banner_rejects_missing_and_untrusted_urls(): void
