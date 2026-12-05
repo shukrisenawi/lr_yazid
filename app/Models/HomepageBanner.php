@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\YouTube;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -26,13 +27,18 @@ class HomepageBanner extends Model
     {
         $now = now();
 
-        return array_values(self::where('status', 'published')->whereNotNull('image_path')
+        return array_values(self::where('status', 'published')
+            ->where(fn ($query) => $query->where(fn ($images) => $images->where('media_type', 'image')->whereNotNull('image_path'))
+                ->orWhere(fn ($videos) => $videos->where('media_type', 'youtube')->whereNotNull('youtube_url')))
             ->where(fn ($query) => $query->whereNull('starts_at')->orWhere('starts_at', '<=', $now))
             ->where(fn ($query) => $query->whereNull('ends_at')->orWhere('ends_at', '>', $now))
             ->orderBy('position')->orderBy('id')->limit(6)->get()
             ->map(fn ($banner) => [
                 ...$banner->only(['id', 'title', 'subtitle', 'image_alt', 'link_label', 'link_path', 'background_theme', 'gradient_start', 'gradient_end']),
-                'image_url' => Storage::disk('public')->url($banner->image_path),
+                'media_type' => $banner->media_type,
+                'youtube_embed_url' => $banner->media_type === 'youtube' && ($id = YouTube::videoId($banner->youtube_url))
+                    ? 'https://www.youtube-nocookie.com/embed/'.$id.'?autoplay=1&mute=1&playsinline=1' : null,
+                'image_url' => $banner->image_path ? Storage::disk('public')->url($banner->image_path) : null,
             ])->all());
     }
 }

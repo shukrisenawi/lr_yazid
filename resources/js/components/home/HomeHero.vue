@@ -23,7 +23,8 @@ const photos = computed(() =>
 const picture = (index: number) => {
     if (index === 0 && props.banner)
         return {
-            src: props.banner.image_url,
+            src: props.banner.image_url ?? '',
+            videoUrl: props.banner.youtube_embed_url ?? undefined,
             alt: props.banner.image_alt || props.banner.title,
             href: props.banner.link_path || undefined,
             caption: props.banner.title,

@@ -55,6 +55,28 @@ class WebsiteContentTest extends TestCase
         return HomepageBanner::latest('id')->firstOrFail();
     }
 
+    public function test_youtube_banner_can_be_published_without_an_image(): void
+    {
+        $banner = $this->createBanner(['media_type' => 'youtube', 'youtube_url' => 'https://youtu.be/dQw4w9WgXcQ',
+            'status' => 'published', 'image_alt' => null]);
+        $this->assertSame('youtube', $banner->media_type);
+        $this->get('/')->assertInertia(fn (Assert $view) => $view
+            ->where('banners.0.media_type', 'youtube')
+            ->where('banners.0.image_url', null)
+            ->where('banners.0.youtube_embed_url', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&mute=1&playsinline=1'));
+        $this->put("/admin/banners/$banner->id", $this->banner(['media_type' => 'image', 'status' => 'published', 'version' => 1]))
+            ->assertSessionHasErrors('image');
+    }
+
+    public function test_youtube_banner_rejects_missing_and_untrusted_urls(): void
+    {
+        foreach ([null, 'https://evil.example/watch?v=dQw4w9WgXc', 'https://youtube.com.evil.example/watch?v=dQw4w9WgXc',
+            'https://youtube.com/watch?v=invalid', 'javascript:alert(1)'] as $url) {
+            $this->actingAs($this->admin)->post('/admin/banners', $this->banner(['media_type' => 'youtube', 'youtube_url' => $url]))
+                ->assertSessionHasErrors('youtube_url');
+        }
+    }
+
     public function test_banner_background_can_be_saved_updated_and_published(): void
     {
         $banner = $this->createBanner(['background_theme' => 'mint',

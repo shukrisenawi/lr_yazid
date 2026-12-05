@@ -58,12 +58,14 @@ class WebsiteContentService
                     $this->checkVersion($banner, $data['version']);
                 }
                 $banner->fill(Arr::only($data, ['title', 'subtitle', 'background_theme', 'gradient_start', 'gradient_end', 'image_alt', 'link_label', 'link_path', 'status', 'position', 'starts_at', 'ends_at']));
+                $banner->media_type = $data['media_type'] ?? $banner->media_type ?? 'image';
+                $banner->youtube_url = $banner->media_type === 'youtube' ? ($data['youtube_url'] ?? null) : null;
                 if (! empty($data['image'])) {
                     $path = app(ProductImageService::class)->store($data['image'], 'banners');
                     $paths[] = $path;
                     $banner->image_path = $path;
                 }
-                if ($banner->status === 'published' && ! $banner->image_path) {
+                if ($banner->status === 'published' && $banner->media_type === 'image' && ! $banner->image_path) {
                     throw ValidationException::withMessages(['image' => __('website.image_required')]);
                 }
                 $this->persist($banner, $admin, 'banner');

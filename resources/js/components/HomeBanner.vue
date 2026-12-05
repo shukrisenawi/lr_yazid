@@ -19,7 +19,7 @@ function stopAutoplay() {
 }
 function startAutoplay() {
     stopAutoplay();
-    if (!mounted || paused.value || props.banners.length < 2) {
+    if (!mounted || paused.value || current.value?.media_type === 'youtube' || props.banners.length < 2) {
         return;
     }
     timer = setInterval(() => {
@@ -30,7 +30,7 @@ function selectBanner(itemIndex: number) {
     index.value = itemIndex;
     startAutoplay();
 }
-watch([paused, () => props.banners.length], startAutoplay);
+watch([paused, index, () => props.banners.length], startAutoplay);
 onMounted(() => {
     mounted = true;
     startAutoplay();
@@ -88,7 +88,17 @@ watch(
                             }}<ArrowUpRight :size="18" class="shrink-0"
                         /></Link>
                     </div>
+                    <iframe
+                        v-if="current.youtube_embed_url"
+                        :key="`video-${current.id}`"
+                        :src="current.youtube_embed_url"
+                        :title="current.title"
+                        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                        allowfullscreen
+                        class="aspect-video w-full rounded-lg border-0"
+                    />
                     <img
+                        v-else-if="current.image_url"
                         :key="current.id"
                         :src="current.image_url"
                         :alt="current.image_alt || ''"
@@ -99,6 +109,7 @@ watch(
                     />
                 </div>
                 <img
+                    v-if="current.media_type !== 'youtube' && current.image_url"
                     :src="current.image_url"
                     alt=""
                     aria-hidden="true"

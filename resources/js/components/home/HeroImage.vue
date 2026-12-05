@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/vue3';
 import { ArrowUpRight } from '@lucide/vue';
 defineProps<{
     src: string;
+    videoUrl?: string;
     alt: string;
     href?: string;
     caption?: string;
@@ -12,12 +13,21 @@ defineProps<{
 </script>
 <template>
     <component
-        :is="href ? Link : 'div'"
-        :href="href"
+        :is="href && !videoUrl ? Link : 'div'"
+        :href="videoUrl ? undefined : href"
         class="design-image"
         :class="{ 'image-contain': contain }"
     >
+        <iframe
+            v-if="videoUrl"
+            :src="videoUrl"
+            :title="alt"
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            allowfullscreen
+            class="aspect-video min-h-64 w-full border-0"
+        />
         <img
+            v-else
             :src="src"
             :alt="alt"
             width="800"

@@ -11,6 +11,8 @@ export type Website = {
     social_links: { label: string; url: string }[];
 };
 export type Banner = {
+    media_type?: 'image' | 'youtube';
+    youtube_url?: string | null;
     background_theme?:
         | 'blue-white'
         | 'custom'
@@ -43,4 +45,4 @@ export type PublicBanner = Pick<
     | 'background_theme'
     | 'gradient_start'
     | 'gradient_end'
-> & { image_url: string };
+> & { media_type?: 'image' | 'youtube'; youtube_embed_url?: string | null; image_url: string | null };
