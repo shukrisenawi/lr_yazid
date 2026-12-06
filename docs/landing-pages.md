@@ -1,7 +1,7 @@
 # Landing pages
 
 1. Buka **Admin → Website content → Create page** (`/admin/content-pages/create`).
-2. Tandakan **Landing page**, isi tajuk dan slug, kemudian sunting kandungan menggunakan editor teks berformat. Editor menyokong gambar, pautan dan jadual; HTML berbahaya ditapis.
+2. Tandakan **Landing page**, isi tajuk dan slug, kemudian sunting kandungan menggunakan editor teks berformat. Editor menyokong gambar, pautan dan jadual. Klik **Kod HTML** untuk tampal atau sunting HTML terus, **Preview** untuk pratonton, dan **Editor biasa** untuk kembali. Kod sumber dikekalkan apabila menukar mod sahaja; suntingan dalam editor biasa boleh mengubah format kepada format yang disokong. HTML berbahaya ditapis semasa simpan.
 3. Pilih **Published** dan simpan. Pautan awam dipaparkan pada borang dan senarai: `{APP_URL}/lp/{slug}`. Pelawat tidak perlu login. Status Draft menutup akses awam.
 4. Landing page tidak menggunakan menu/footer kedai. Halaman maklumat biasa terus menggunakan `/pages/{slug}`.
 

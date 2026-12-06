@@ -6,11 +6,16 @@ import TextAlign from '@tiptap/extension-text-align';
 import { TableKit } from '@tiptap/extension-table';
 import { onBeforeUnmount, ref, watch } from 'vue';
 const props = withDefaults(
-    defineProps<{ modelValue: string; label?: string }>(),
-    { label: 'Product description' },
+    defineProps<{
+        modelValue: string;
+        label?: string;
+        allowHtml?: boolean;
+    }>(),
+    { label: 'Product description', allowHtml: false },
 );
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
 const preview = ref(false);
+const sourceMode = ref(false);
 const uploading = ref(false);
 const error = ref('');
 const link = ref('');
@@ -62,6 +67,9 @@ watch(
     },
 );
 onBeforeUnmount(() => editor.value?.destroy());
+function updateSource(event: Event) {
+    emit('update:modelValue', (event.target as HTMLTextAreaElement).value);
+}
 async function upload(event: Event) {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
@@ -109,107 +117,131 @@ async function upload(event: Event) {
             class="flex flex-wrap items-center gap-1 border-b bg-muted/50 p-2 [&_button]:rounded [&_button]:border [&_button]:px-2 [&_button]:py-1 [&_button]:text-xs"
         >
             <button
+                v-if="allowHtml"
                 type="button"
-                :aria-pressed="editor.isActive('bold')"
-                @click="editor.chain().focus().toggleBold().run()"
-            >
-                Bold
-            </button>
-            <button
-                type="button"
-                :aria-pressed="editor.isActive('italic')"
-                @click="editor.chain().focus().toggleItalic().run()"
-            >
-                Italic
-            </button>
-            <button
-                type="button"
-                :aria-pressed="editor.isActive('underline')"
-                @click="editor.chain().focus().toggleUnderline().run()"
-            >
-                Underline
-            </button>
-            <button
-                type="button"
+                :aria-pressed="sourceMode"
                 @click="
-                    editor.chain().focus().toggleHeading({ level: 2 }).run()
+                    sourceMode = !sourceMode;
+                    preview = false;
                 "
             >
-                Heading
+                {{ sourceMode ? 'Editor biasa' : 'Kod HTML' }}
             </button>
             <button
                 type="button"
-                @click="editor.chain().focus().setParagraph().run()"
+                :aria-pressed="preview"
+                @click="preview = !preview"
             >
-                Paragraph
-            </button>
-            <button
-                type="button"
-                @click="editor.chain().focus().toggleBulletList().run()"
-            >
-                Bullet list
-            </button>
-            <button
-                type="button"
-                @click="editor.chain().focus().toggleOrderedList().run()"
-            >
-                Numbered list
-            </button>
-            <button
-                v-for="align in ['left', 'center', 'right']"
-                :key="align"
-                type="button"
-                @click="editor.chain().focus().setTextAlign(align).run()"
-            >
-                {{ align }}
-            </button>
-            <button
-                type="button"
-                @click="
-                    editor
-                        .chain()
-                        .focus()
-                        .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
-                        .run()
-                "
-            >
-                Insert table
-            </button>
-            <button type="button" @click="preview = !preview">
                 {{ preview ? 'Edit content' : 'Preview' }}
             </button>
-            <template v-if="editor.isActive('image')">
+            <template v-if="!sourceMode && !preview">
                 <button
-                    v-for="alignment in ['left', 'center', 'right']"
-                    :key="`image-${alignment}`"
+                    type="button"
+                    :aria-pressed="editor.isActive('bold')"
+                    @click="editor.chain().focus().toggleBold().run()"
+                >
+                    Bold
+                </button>
+                <button
+                    type="button"
+                    :aria-pressed="editor.isActive('italic')"
+                    @click="editor.chain().focus().toggleItalic().run()"
+                >
+                    Italic
+                </button>
+                <button
+                    type="button"
+                    :aria-pressed="editor.isActive('underline')"
+                    @click="editor.chain().focus().toggleUnderline().run()"
+                >
+                    Underline
+                </button>
+                <button
+                    type="button"
+                    @click="
+                        editor.chain().focus().toggleHeading({ level: 2 }).run()
+                    "
+                >
+                    Heading
+                </button>
+                <button
+                    type="button"
+                    @click="editor.chain().focus().setParagraph().run()"
+                >
+                    Paragraph
+                </button>
+                <button
+                    type="button"
+                    @click="editor.chain().focus().toggleBulletList().run()"
+                >
+                    Bullet list
+                </button>
+                <button
+                    type="button"
+                    @click="editor.chain().focus().toggleOrderedList().run()"
+                >
+                    Numbered list
+                </button>
+                <button
+                    v-for="align in ['left', 'center', 'right']"
+                    :key="align"
+                    type="button"
+                    @click="editor.chain().focus().setTextAlign(align).run()"
+                >
+                    {{ align }}
+                </button>
+                <button
                     type="button"
                     @click="
                         editor
                             .chain()
                             .focus()
-                            .updateAttributes('image', { alignment })
+                            .insertTable({
+                                rows: 3,
+                                cols: 3,
+                                withHeaderRow: true,
+                            })
                             .run()
                     "
                 >
-                    Image {{ alignment }}
+                    Insert table
                 </button>
-                <button
-                    v-for="width in ['50%', '75%', '100%']"
-                    :key="width"
-                    type="button"
-                    @click="
-                        editor
-                            .chain()
-                            .focus()
-                            .updateAttributes('image', { width })
-                            .run()
-                    "
-                >
-                    Width {{ width }}
-                </button>
+                <template v-if="editor.isActive('image')">
+                    <button
+                        v-for="alignment in ['left', 'center', 'right']"
+                        :key="`image-${alignment}`"
+                        type="button"
+                        @click="
+                            editor
+                                .chain()
+                                .focus()
+                                .updateAttributes('image', { alignment })
+                                .run()
+                        "
+                    >
+                        Image {{ alignment }}
+                    </button>
+                    <button
+                        v-for="width in ['50%', '75%', '100%']"
+                        :key="width"
+                        type="button"
+                        @click="
+                            editor
+                                .chain()
+                                .focus()
+                                .updateAttributes('image', { width })
+                                .run()
+                        "
+                    >
+                        Width {{ width }}
+                    </button>
+                </template>
             </template>
         </div>
-        <div class="flex flex-wrap items-end gap-2 border-b p-3">
+        <div
+            v-if="!sourceMode && !preview"
+            class="flex flex-wrap items-end gap-2 border-b p-3"
+        >
             <label class="grid gap-1 text-xs"
                 >Link URL<input
                     v-model="link"
@@ -244,6 +276,23 @@ async function upload(event: Event) {
             class="rich-content min-h-64 p-4"
             v-html="editor?.getHTML()"
         />
+        <div v-else-if="sourceMode" class="p-4">
+            <p class="mb-3 text-xs text-muted-foreground">
+                Tampal atau sunting kod HTML di bawah. HTML berbahaya ditapis
+                semasa simpan. Pratonton dan editor biasa hanya memaparkan
+                format yang disokong; suntingan dalam editor biasa boleh
+                mengubah format HTML.
+            </p>
+            <textarea
+                :value="modelValue"
+                :aria-label="`${label} (HTML)`"
+                rows="16"
+                spellcheck="false"
+                autocapitalize="off"
+                class="block min-h-64 w-full resize-y rounded border bg-transparent p-3 font-mono text-sm"
+                @input="updateSource"
+            />
+        </div>
         <EditorContent v-else :editor="editor" />
     </div>
 </template>

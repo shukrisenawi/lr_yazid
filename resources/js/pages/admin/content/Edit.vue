@@ -135,7 +135,11 @@ function save() {
             </div>
             <div>
                 <p class="mb-2 text-sm">{{ copy.content }}</p>
-                <RichTextEditor v-model="form.content" :label="copy.content" />
+                <RichTextEditor
+                    v-model="form.content"
+                    :label="copy.content"
+                    allow-html
+                />
                 <p
                     v-if="form.errors.content"
                     class="mt-2 text-sm text-red-700 dark:text-red-400"

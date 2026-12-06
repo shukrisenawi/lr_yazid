@@ -96,6 +96,21 @@ class ContentPageTest extends TestCase
         $this->assertSame(1, $page->fresh()->version);
     }
 
+    public function test_html_source_can_be_saved_and_reopened_with_safe_formatting(): void
+    {
+        $page = $this->create();
+        $html = '<h2>HTML heading</h2><p>Content with <strong>bold text</strong>.</p><script>alert(1)</script>';
+        $this->put("/admin/content-pages/$page->id", $this->data(['version' => 1, 'content' => $html]))
+            ->assertSessionHasNoErrors();
+
+        $saved = $page->fresh()->content;
+        $this->assertStringContainsString('<h2>HTML heading</h2>', $saved);
+        $this->assertStringContainsString('<strong>bold text</strong>', $saved);
+        $this->assertStringNotContainsString('<script', $saved);
+        $this->get("/admin/content-pages/$page->id/edit")->assertInertia(fn (Assert $view) => $view
+            ->where('contentPage.content', $saved)->where('contentPage.version', 2));
+    }
+
     public function test_stale_edits_cannot_overwrite_newer_content_and_identical_saves_do_not_add_revisions(): void
     {
         $page = $this->create();
